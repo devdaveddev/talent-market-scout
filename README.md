@@ -192,7 +192,7 @@ window, and recent requests.
 Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <this repo> && cd talent-market-scout
+git clone https://github.com/devdaveddev/talent-market-scout.git && cd talent-market-scout
 uv sync
 cp .env.example .env      # then fill in the keys
 ```
