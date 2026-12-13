@@ -18,6 +18,7 @@ import re
 import threading
 import time
 from typing import Any, Protocol
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 
@@ -50,6 +51,15 @@ def _to_float(value: Any) -> float | None:
         return None
 
 
+def strip_tracking(url: str | None) -> str | None:
+    """Drop utm_* parameters: Adzuna puts the caller's app id in utm_source, and briefs get shared."""
+    if not url:
+        return url
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not k.startswith("utm_")]
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
 def normalise_posting(raw: dict[str, Any], country: str) -> dict[str, Any]:
     """Keep only the fields the agent uses, cleaned and typed."""
     loc = raw.get("location") or {}
@@ -68,7 +78,7 @@ def normalise_posting(raw: dict[str, Any], country: str) -> dict[str, Any]:
         "contract_type": raw.get("contract_type"),
         "category": (raw.get("category") or {}).get("label"),
         "description": clean_text(raw.get("description")),
-        "url": raw.get("redirect_url"),
+        "url": strip_tracking(raw.get("redirect_url")),
         "country": country,
         "repost_count": 0,
     }

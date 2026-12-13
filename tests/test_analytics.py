@@ -68,3 +68,10 @@ def test_grounding_guard():
 
 def test_clean_title():
     assert clean_title("Sr. Data Analyst (Remote) - Gurgaon") == "Data Analyst"
+
+
+def test_posting_urls_drop_tracking_params_with_app_id():
+    from scout.jobs_api import strip_tracking
+    assert strip_tracking("https://www.adzuna.in/details/1?utm_medium=api&utm_source=abc123") == "https://www.adzuna.in/details/1"
+    assert strip_tracking("https://www.adzuna.com/land/ad/2?se=x&utm_medium=api&utm_source=abc123&v=Y") == "https://www.adzuna.com/land/ad/2?se=x&v=Y"
+    assert strip_tracking(None) is None
