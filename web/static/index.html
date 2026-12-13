@@ -4,211 +4,474 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Talent Market Scout</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%234b45c6' stroke-width='4'/%3E%3Cpath d='M21 21l7 7' stroke='%234b45c6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FF4D00'/%3E%3Cpath d='M4 22h24' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='10' cy='22' r='5' fill='%23000'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%23fff' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --ink: #1d1b2f; --muted: #6b6880; --line: #e4e2ee; --bg: #f7f6fb; --card: #fff;
-    --accent: #4b45c6; --accent-soft: #ecebfb;
-    --high: #1f7a4a; --high-bg: #e5f5ec; --med: #9a5b00; --med-bg: #fdf1dc; --low: #5d5a6e; --low-bg: #eeedf3;
-    --fav: #1f7a4a; --comp: #b35c00; --hard: #b3261e;
-  }
+  :root { --orange: #FF4D00; --black: #000000; --white: #FFFFFF; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-  header { padding: 20px 32px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-  header h1 { font-size: 18px; margin: 0; }
-  header span { color: var(--muted); font-size: 13px; }
-  main { display: grid; grid-template-columns: 360px 1fr; gap: 24px; padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .panel + .panel { margin-top: 16px; }
-  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-  input[type=text], textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font: inherit; }
-  textarea { min-height: 70px; resize: vertical; }
-  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; }
-  button { font: inherit; border: 0; border-radius: 7px; padding: 9px 16px; background: var(--accent); color: #fff; cursor: pointer; }
-  button.secondary { background: var(--accent-soft); color: var(--accent); }
-  button:disabled { opacity: .5; cursor: default; }
-  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { font-size: 12px; padding: 4px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); cursor: pointer; border: 1px solid transparent; }
-  .chip.on { border-color: var(--accent); }
-  #trace { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 340px; overflow: auto; }
-  #trace div { padding: 2px 0; border-bottom: 1px dashed var(--line); }
-  #trace b { color: var(--accent); font-weight: 600; }
-  .pause { border: 2px solid #e8a33d; background: #fffaf0; }
-  .pause h2 { color: #9a5b00; }
-  .q { margin-bottom: 14px; }
-  .q p { margin: 0 0 6px; font-weight: 600; }
-  pre { background: var(--bg); padding: 10px; border-radius: 7px; overflow: auto; font-size: 12.5px; }
-  .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
-  .brief h1 { font-size: 22px; margin: 0 0 4px; }
-  .meta { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
-  .outlook { display: inline-flex; gap: 10px; align-items: baseline; padding: 10px 14px; border-radius: 8px; background: var(--bg); margin-bottom: 14px; }
-  .outlook strong { font-size: 16px; }
-  .Favourable { color: var(--fav); } .Competitive { color: var(--comp); } .Hard { color: var(--hard); }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 5px; white-space: nowrap; }
-  .tag.High { background: var(--high-bg); color: var(--high); }
-  .tag.Medium { background: var(--med-bg); color: var(--med); }
-  .tag.Low { background: var(--low-bg); color: var(--low); }
-  .why { color: var(--muted); font-size: 12px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-  .stat { background: var(--bg); border-radius: 8px; padding: 12px; }
-  .stat .k { font-size: 12px; color: var(--muted); }
-  .stat .v { font-size: 17px; font-weight: 650; }
-  .bar { height: 6px; background: var(--accent-soft); border-radius: 3px; }
-  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  details { margin-top: 10px; }
-  summary { cursor: pointer; color: var(--accent); }
-  .notes li { margin-bottom: 4px; }
-  .err { color: var(--hard); }
-  /* keep-alive ticker */
-  #ticker { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted);
-            padding: 5px 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); font-variant-numeric: tabular-nums; }
-  #ticker .dot { width: 8px; height: 8px; border-radius: 50%; background: #b9b6c8; flex: none; }
-  #ticker.live .dot { background: var(--fav); animation: pulse 2s ease-out infinite; }
-  #ticker.waking .dot { background: #e8a33d; animation: pulse 1s ease-out infinite; }
-  #ticker.down .dot { background: var(--hard); }
-  #ticker.down { color: var(--hard); border-color: #f1c9c6; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31,122,74,.45); } 100% { box-shadow: 0 0 0 7px rgba(31,122,74,0); } }
-  @media (prefers-reduced-motion: reduce) { #ticker .dot { animation: none !important; } }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--orange); color: var(--black); font: 16px/1.55 Inter, system-ui, sans-serif; overflow-x: hidden; }
+  ::selection { background: var(--black); color: var(--orange); }
+  :focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+  .mono { font-family: "Space Mono", ui-monospace, monospace; letter-spacing: -.02em; }
+  .display { font-family: "Archivo Black", Impact, sans-serif; text-transform: uppercase; letter-spacing: -.04em; line-height: .88; font-weight: 400; }
+  button, input { font: inherit; color: inherit; }
+  a { color: inherit; }
+
+  /* floating navigation */
+  nav { position: fixed; top: 16px; left: 24px; right: 24px; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; }
+  nav > * { pointer-events: auto; }
+  .logo { font-family: "Archivo Black", sans-serif; font-size: 18px; letter-spacing: -.04em; text-transform: uppercase; text-decoration: none; background: var(--white); border: 2px solid var(--black); border-radius: 999px; padding: 6px 14px; }
+  .pill { display: flex; gap: 4px; background: var(--black); border-radius: 999px; padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+  .pill a { font: 700 12px/1 "Space Mono", monospace; letter-spacing: -.02em; color: var(--white); text-decoration: none; padding: 9px 16px; border-radius: 999px; transition: background .2s, color .2s; }
+  .pill a:hover { background: var(--white); color: var(--black); }
+  #ticker { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1 "Space Mono", monospace; letter-spacing: -.02em; background: var(--white); border: 2px solid var(--black); border-radius: 999px; padding: 8px 14px; }
+  #ticker .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--black); opacity: .3; }
+  #ticker.live .dot { opacity: 1; animation: blink 1.6s steps(2) infinite; }
+  #ticker.down { background: var(--black); color: var(--white); }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  /* hero */
+  .wrap { padding: 0 24px; }
+  header.hero { padding: 92px 0 0; }
+  .hero h1 { margin: 0; font-size: clamp(64px, 13.5vw, 230px); }
+  .meta { margin-top: 26px; border-top: 2px solid var(--black); display: grid; grid-template-columns: 1fr 144px 2.2fr; gap: 28px; align-items: start; padding: 20px 0 28px; }
+  .meta .based { font-size: 13px; line-height: 1.5; }
+  .meta .based b { display: block; font-family: "Archivo Black", sans-serif; text-transform: uppercase; font-size: 18px; letter-spacing: -.03em; font-weight: 400; }
+  .spin { width: 144px; height: 144px; position: relative; }
+  .spin svg.ring { width: 100%; height: 100%; animation: rot 12s linear infinite; }
+  .spin text { font: 700 9px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; fill: var(--black); }
+  .spin .arrow { position: absolute; inset: 0; display: grid; place-items: center; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+
+  form.ask label { font: 700 13px/1 "Space Mono", monospace; letter-spacing: -.02em; display: block; margin-bottom: 8px; }
+  #req { width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--black); border-radius: 0; padding: 4px 0 10px;
+         font-family: "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.04em; font-size: clamp(28px, 3.6vw, 54px); line-height: 1; }
+  #req::placeholder { color: rgba(0,0,0,.35); }
+  #req:focus { outline: none; border-bottom-width: 4px; }
+  .ask-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  .btn { background: var(--black); color: var(--white); border: 2px solid var(--black); border-radius: 999px; padding: 16px 30px;
+         font: 400 18px/1 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.02em; cursor: pointer; transition: transform .2s; }
+  .btn:hover:not(:disabled) { transform: scale(1.1); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--black); }
+  .tag { font: 700 12px/1 "Space Mono", monospace; letter-spacing: -.02em; border: 2px solid var(--black); border-radius: 999px; padding: 8px 13px; background: transparent; cursor: pointer; transition: transform .2s, background .2s, color .2s; }
+  .tag:hover, .tag.on { background: var(--black); color: var(--orange); transform: translateX(4px); }
+  .opts { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; font: 700 12px/1 "Space Mono", monospace; margin-top: 14px; }
+  .opts label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+  .opts input[type=checkbox] { accent-color: var(--black); width: 16px; height: 16px; }
+  .opts input[type=text] { width: 110px; background: transparent; border: 2px solid var(--black); border-radius: 0; padding: 6px 8px; font: 700 12px "Space Mono", monospace; }
+
+  /* skewed live marquee */
+  .marquee { background: var(--black); transform: skewY(-2deg); margin: 30px -24px 44px; padding: 26px 0 22px; overflow: hidden; }
+  .row { display: flex; width: max-content; white-space: nowrap; }
+  .row span { padding-right: 4vw; }
+  .row.a { font: 400 clamp(48px, 10vw, 150px)/.95 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.04em; color: var(--orange); animation: slide 26s linear infinite; }
+  .row.b { font: 700 clamp(18px, 2.2vw, 30px)/1.4 "Space Mono", monospace; letter-spacing: -.02em; color: rgba(255,255,255,.8); animation: slide 34s linear infinite reverse; margin-top: 10px; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  /* route map */
+  section.route { scroll-margin-top: 90px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--black); padding-bottom: 12px; }
+  .sec-head h2 { margin: 0; font-size: clamp(40px, 6vw, 92px); }
+  #runstate { font: 700 13px/1.3 "Space Mono", monospace; letter-spacing: -.02em; border: 2px solid var(--black); border-radius: 999px; padding: 8px 14px; }
+  #runstate.wait { background: var(--black); color: var(--white); }
+  svg.map { width: 100%; height: auto; display: block; overflow: visible; margin: 18px 0 6px; }
+  .edge { fill: none; stroke: rgba(0,0,0,.28); stroke-width: 4; }
+  .edge.branch { stroke-width: 2.5; stroke-dasharray: 3 7; }
+  .edge.run { stroke: var(--black); stroke-width: 6; stroke-dasharray: none; }
+  .st circle.o { fill: var(--orange); stroke: var(--black); stroke-width: 3; }
+  .st.human circle.o { stroke-dasharray: 4 3; }
+  .st.done circle.o { fill: var(--black); stroke-dasharray: none; }
+  .st.human.done circle.o { fill: var(--white); stroke: var(--black); }
+  .st circle.ring { fill: none; stroke: var(--black); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .st.now circle.ring, .st.paused circle.ring { opacity: 1; animation: rot 12s linear infinite; }
+  .st.paused circle.o { fill: var(--white); }
+  .st.paused circle.ring { stroke-width: 3; animation-duration: 4s; }
+  .st text { font: 700 13px "Space Mono", monospace; letter-spacing: -.02em; fill: var(--black); }
+  .st text.id { font-size: 11px; font-weight: 400; opacity: .7; }
+  .st text.n { font: 400 14px "Archivo Black", sans-serif; fill: var(--white); paint-order: stroke; stroke: var(--black); stroke-width: 4px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; font: 700 12px/1.4 "Space Mono", monospace; letter-spacing: -.02em; padding: 10px 0 0; border-top: 2px solid var(--black); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--black); margin-right: 7px; vertical-align: -2px; }
+
+  /* live deck */
+  .deck { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 34px; margin: 40px 0 0; align-items: start; }
+  @media (max-width: 980px) { .deck, .meta { grid-template-columns: 1fr; } .spin { display: none; } .pill { display: none; } }
+  .deck h3 { font-family: "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.04em; font-weight: 400; font-size: 26px; line-height: .9; margin: 0 0 14px; }
+  .pause { background: var(--black); color: var(--white); border: 2px solid var(--black); padding: 20px; margin-bottom: 26px; scroll-margin-top: 90px; }
+  .pause h3 { color: var(--orange); }
+  .pause .q { border-top: 1px solid rgba(255,255,255,.2); padding: 14px 0 4px; }
+  .pause .q p { margin: 0 0 10px; font-weight: 600; }
+  .pause .tag { border-color: var(--white); color: var(--white); margin: 0 6px 8px 0; }
+  .pause .tag:hover, .pause .tag.on { background: var(--orange); border-color: var(--orange); color: var(--black); }
+  .pause input[type=text] { width: 100%; background: transparent; border: 2px solid rgba(255,255,255,.5); border-radius: 0; color: var(--white); padding: 9px 10px; margin-top: 4px; }
+  .pause .btn { background: var(--orange); color: var(--black); border-color: var(--orange); margin-top: 14px; }
+  .pause pre { background: #111; color: var(--white); padding: 12px; max-height: 240px; overflow: auto; font: 12px/1.5 "Space Mono", monospace; }
+  .pause .sub { color: rgba(255,255,255,.7); font-size: 14px; }
+  ol#trace { list-style: none; margin: 0; padding: 0; counter-reset: s; max-height: 470px; overflow: auto; border-top: 2px solid var(--black); }
+  #trace li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 4px 10px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,.25); font-size: 14px; }
+  #trace li::before { content: counter(s, decimal-leading-zero); font: 700 12px/1.7 "Space Mono", monospace; }
+  #trace li.wait { background: var(--black); color: var(--white); padding-left: 6px; }
+  #trace li.err { background: var(--white); }
+  #trace .t { font: 700 11px "Space Mono", monospace; opacity: .7; margin-right: 6px; }
+  #trace b { font-weight: 700; }
+  .hint { font: 700 12px/1.5 "Space Mono", monospace; letter-spacing: -.02em; }
+
+  /* brief: dark service list */
+  .brief { background: var(--black); color: var(--white); padding: 30px 30px 34px; min-height: 360px; scroll-margin-top: 80px; }
+  .brief .empty { max-width: 46ch; }
+  .brief .empty strong { display: block; font: 400 34px/.9 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.04em; color: var(--orange); margin-bottom: 14px; }
+  .brief h2.role { margin: 0; font-size: clamp(36px, 4.6vw, 72px); color: var(--white); }
+  .brief .src { font: 700 12px "Space Mono", monospace; letter-spacing: -.02em; color: rgba(255,255,255,.7); margin: 12px 0 22px; }
+  .verdict { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; border-top: 2px solid var(--white); border-bottom: 2px solid var(--white); padding: 16px 0; }
+  .verdict .r { font: 400 clamp(28px, 3vw, 44px)/.9 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.04em; background: var(--orange); color: var(--black); padding: 10px 14px; }
+  .brief p.sum { font-size: 18px; max-width: 70ch; margin: 22px 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-top: 1px solid rgba(255,255,255,.2); }
+  .facts > div { padding: 16px 18px 18px 0; border-bottom: 1px solid rgba(255,255,255,.2); }
+  .facts .k { font: 700 12px "Space Mono", monospace; color: var(--orange); letter-spacing: -.02em; margin-bottom: 6px; }
+  .facts .v { font: 400 22px/1.05 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.03em; }
+  .facts .n { font: 12px/1.5 "Space Mono", monospace; color: rgba(255,255,255,.7); margin-top: 8px; }
+  .band { position: relative; height: 12px; border: 2px solid var(--white); margin-top: 12px; }
+  .band span { position: absolute; top: 0; bottom: 0; background: var(--orange); }
+  .band em { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--white); }
+  .brief h3 { font: 400 clamp(26px, 2.6vw, 40px)/.9 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.04em; margin: 38px 0 6px; }
+  ul.svc { list-style: none; margin: 0; padding: 0; }
+  .svc li { display: grid; grid-template-columns: 54px 1fr 56px; gap: 6px 14px; align-items: start; padding: 18px 8px; border-top: 1px solid rgba(255,255,255,.2); transition: background .25s; }
+  .svc li:last-child { border-bottom: 1px solid rgba(255,255,255,.2); }
+  .svc .ix { font: 700 14px "Space Mono", monospace; color: var(--orange); padding-top: 4px; }
+  .svc .body { transition: transform .25s; }
+  .svc .stmt { font-size: 19px; font-weight: 600; line-height: 1.35; }
+  .svc .why { font: 12px/1.5 "Space Mono", monospace; color: rgba(255,255,255,.65); margin-top: 6px; }
+  .svc .chips { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font: 700 11px/1 "Space Mono", monospace; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: 6px 10px; }
+  .chip.High { background: var(--orange); border-color: var(--orange); color: var(--black); }
+  .chip.Medium { background: var(--white); color: var(--black); border-color: var(--white); }
+  .svc .arr { color: var(--orange); opacity: 0; transition: opacity .25s, transform .25s; justify-self: end; }
+  .svc li:hover { background: rgba(255,255,255,.05); }
+  .svc li:hover .body { transform: translateX(16px); }
+  .svc li:hover .arr { opacity: 1; transform: rotate(45deg); }
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .skills span { font: 700 13px/1 "Space Mono", monospace; border: 2px solid var(--white); border-radius: 999px; padding: 9px 14px; }
+  .skills span b { color: var(--orange); margin-left: 6px; }
+  .skills span:nth-child(-n+3) { background: var(--orange); border-color: var(--orange); color: var(--black); }
+  .skills span:nth-child(-n+3) b { color: var(--black); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } .brief { padding: 22px; } }
+  .emp { list-style: none; margin: 10px 0 0; padding: 0; }
+  .emp li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.2); }
+  .emp li span:last-child { font: 700 14px "Space Mono", monospace; color: var(--orange); }
+  .notes { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .notes li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.2); }
+  .notes .warn { color: var(--orange); }
+  details { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.2); padding-top: 12px; }
+  summary { cursor: pointer; font: 700 13px "Space Mono", monospace; color: var(--orange); }
+  details pre { background: #111; padding: 12px; overflow: auto; font: 12px/1.5 "Space Mono", monospace; }
+  .err { font-weight: 700; }
+
+  /* CTA + footer */
+  .cta { text-align: center; padding: 90px 0 70px; }
+  .cta h2 { margin: 0 0 30px; font-size: clamp(54px, 14vw, 230px); }
+  .cta .btn { font-size: 22px; padding: 22px 42px; }
+  footer { border-top: 2px solid var(--black); display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 18px 0 26px; font: 700 12px "Space Mono", monospace; letter-spacing: -.02em; }
+  footer .links { display: flex; gap: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row.a, .row.b, .spin svg.ring, .st circle.ring, #ticker .dot { animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
-<header><h1>Talent Market Scout</h1><span>LangGraph agent · live postings from Adzuna</span>
-  <div id="ticker" role="status" aria-live="polite" title="Server keep-alive status"><i class="dot"></i><span id="tick-text">connecting…</span></div>
-</header>
-<main>
-  <section>
-    <div class="panel">
-      <h2>Hiring request</h2>
-      <textarea id="req" placeholder="e.g. Data Analyst, Bangalore"></textarea>
-      <div class="examples">
-        <span class="chip" data-v="Data Analyst, Bangalore">Data Analyst, Bangalore</span>
-        <span class="chip" data-v="Engineer, Texas">Engineer, Texas</span>
-        <span class="chip" data-v="Senior Product Designer, London, remote">Senior Product Designer, London</span>
+<nav aria-label="Page">
+  <a class="logo" href="#top">Scout/</a>
+  <div class="pill"><a href="#run">Run</a><a href="#route">Route</a><a href="#brief">Brief</a></div>
+  <div id="ticker" role="status" aria-live="polite" title="Server keep-alive status"><i class="dot"></i><span id="tick-text">Connecting</span></div>
+</nav>
+
+<div class="wrap" id="top">
+  <header class="hero">
+    <h1 class="display">Market<br>Scout</h1>
+    <div class="meta">
+      <div class="based mono"><b>Live job postings</b>Real ads from the Adzuna jobs API, read by a LangGraph agent that asks before it guesses.</div>
+      <div class="spin" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 144 144"><defs><path id="circ" d="M72 72 m-58 0 a58 58 0 1 1 116 0 a58 58 0 1 1 -116 0"/></defs>
+          <text><textPath href="#circ">Live hiring data • Live hiring data • Live hiring data • </textPath></text></svg>
+        <div class="arrow"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square"><path d="M12 4v16M5 13l7 7 7-7"/></svg></div>
       </div>
-      <label for="user">User id (for remembered preferences)</label>
-      <input type="text" id="user" value="default">
-      <div class="row"><input type="checkbox" id="review"><label for="review" style="margin:0;color:var(--ink)">Let me review the search plan first</label></div>
-      <div class="row"><button id="go">Run scout</button><span id="status" class="why"></span></div>
+      <form class="ask" id="ask">
+        <label for="req" id="run">Who are you hiring, and where?</label>
+        <input id="req" type="text" autocomplete="off" placeholder="Data Analyst, Bangalore" maxlength="300">
+        <div class="ask-row">
+          <button id="go" class="btn" type="submit">Scout the market</button>
+          <button type="button" class="tag pick" data-v="Data Analyst, Bangalore">Data Analyst, Bangalore</button>
+          <button type="button" class="tag pick" data-v="Engineer, Texas">Engineer, Texas</button>
+          <button type="button" class="tag pick" data-v="Senior Product Designer, London, remote">Product Designer, London</button>
+        </div>
+        <div class="opts">
+          <label><input type="checkbox" id="review"> Let me approve the search plan</label>
+          <label>Profile <input type="text" id="user" value="default" aria-label="Profile name for remembered preferences"></label>
+        </div>
+      </form>
     </div>
-    <div class="panel pause" id="pause" hidden></div>
-    <div class="panel">
-      <h2>Agent trace</h2>
-      <div id="trace"><span class="why">Each graph step appears here as it runs.</span></div>
-    </div>
+  </header>
+</div>
+
+<div class="marquee" aria-hidden="true">
+  <div class="row a" id="mq-a"></div>
+  <div class="row b" id="mq-b"></div>
+</div>
+
+<div class="wrap">
+  <section class="route" id="route" aria-labelledby="route-title">
+    <div class="sec-head"><h2 class="display" id="route-title">The route</h2><span id="runstate" aria-live="polite">Waiting for a request</span></div>
+    <svg class="map" id="map" viewBox="0 -24 1220 290" role="img" aria-label="LangGraph nodes, lit as the agent runs"></svg>
+    <div class="legend"><span><i style="background:#000"></i>Ran</span><span><i style="background:#fff"></i>You were asked</span><span><i></i>Not reached</span><span>Dotted lines are loops the agent takes only when it needs to</span></div>
   </section>
-  <section class="panel brief" id="brief"><div class="empty">The market brief appears here.</div></section>
-</main>
+
+  <div class="deck">
+    <aside>
+      <div class="pause" id="pause" hidden></div>
+      <h3>Step by step</h3>
+      <ol id="trace"><li class="hint">Each step appears here as the agent takes it.</li></ol>
+    </aside>
+    <section class="brief" id="brief" aria-live="polite">
+      <div class="empty"><strong>No brief yet</strong>Type a role and a place, or pick an example. The agent asks if anything is unclear, searches live postings, and writes a brief with salary, skills and a hiring outlook.</div>
+    </section>
+  </div>
+
+  <section class="cta">
+    <h2 class="display">Hire<br>informed</h2>
+    <button class="btn" type="button" id="again">Scout another role</button>
+  </section>
+  <footer><span>Talent Market Scout / LangGraph, OpenAI and Adzuna</span><span class="links"><a href="/api/graph">Graph source</a><a href="/healthz">Health</a></span></footer>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const when = (s) => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
 const money = (v, c) => `${c} ${Math.round(v).toLocaleString("en-US")}`;
-let thread = null, t0 = 0;
+const ARROW = `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+let thread = null, t0 = 0, prev = null;
 
-document.querySelectorAll(".chip[data-v]").forEach((c) => c.onclick = () => { $("req").value = c.dataset.v; });
-
-function log(html) {
-  const tr = $("trace");
-  if (tr.querySelector(".why")) tr.innerHTML = "";
-  const d = document.createElement("div");
-  d.innerHTML = `<span class="why">${((performance.now() - t0) / 1000).toFixed(1)}s</span> ${html}`;
-  tr.appendChild(d); tr.scrollTop = tr.scrollHeight;
+// ---------- live marquee ----------
+function marquee(a, b) {
+  const rep = (t, n) => Array.from({ length: n }, () => `<span>${esc(t)}</span>`).join("");
+  $("mq-a").innerHTML = rep(a, 6); $("mq-b").innerHTML = rep(b, 6);
 }
+marquee("Scout the market ✱", "Ask / plan / search / check coverage / read in parallel / write the brief /");
+
+// ---------- route map ----------
+const Y = 128;
+const ST = {
+  intake:           { x: 60,   y: Y,   label: "Read request" },
+  clarify:          { x: 150,  y: 40,  label: "Ask you", human: true, top: true },
+  plan:             { x: 230,  y: Y,   label: "Plan search" },
+  review_plan:      { x: 320,  y: 40,  label: "You approve", human: true, top: true },
+  scout:            { x: 410,  y: Y,   label: "Pick searches" },
+  tools:            { x: 410,  y: 214, label: "Call jobs API", bottom: true },
+  assess:           { x: 590,  y: Y,   label: "Check coverage" },
+  broaden:          { x: 500,  y: 40,  label: "Broaden", top: true },
+  prepare_analysis: { x: 750,  y: Y,   label: "Split batches" },
+  analyse_batch:    { x: 840,  y: 214, label: "Read postings", bottom: true },
+  merge:            { x: 930,  y: Y,   label: "Merge facts" },
+  write_brief:      { x: 1060, y: Y,   label: "Write brief" },
+  remember:         { x: 1170, y: Y,   label: "Save prefs" },
+};
+const P = (a) => `${ST[a].x} ${ST[a].y}`;
+const EDGES = [
+  ["intake", "plan"], ["plan", "scout"], ["scout", "assess"], ["assess", "prepare_analysis"],
+  ["prepare_analysis", "merge"], ["merge", "write_brief"], ["write_brief", "remember"],
+  ["intake", "clarify", `M${P("intake")} C60 70 100 40 150 40`],
+  ["clarify", "intake", `M150 40 C150 90 120 ${Y} 60 ${Y}`],
+  ["plan", "review_plan", `M${P("plan")} C230 70 270 40 320 40`],
+  ["review_plan", "scout", `M320 40 C370 40 410 70 ${P("scout")}`],
+  ["scout", "tools", `M402 ${Y} L402 214`], ["tools", "scout", `M418 214 L418 ${Y}`],
+  ["assess", "broaden", `M${P("assess")} C590 70 550 40 500 40`],
+  ["broaden", "scout", `M500 40 C450 40 410 70 ${P("scout")}`],
+  ["prepare_analysis", "analyse_batch", `M${P("prepare_analysis")} C750 190 790 214 840 214`],
+  ["analyse_batch", "merge", `M840 214 C890 214 930 190 ${P("merge")}`],
+];
+const MAIN = new Set(EDGES.filter((e) => !e[2]).map((e) => e.slice(0, 2).join(">")));
+const visits = {};
+
+function drawRoute() {
+  const ns = "http://www.w3.org/2000/svg", svg = $("map");
+  svg.innerHTML = "";
+  for (const [a, b, d] of EDGES) {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d || `M${P(a)} L${P(b)}`);
+    p.setAttribute("class", "edge" + (MAIN.has(`${a}>${b}`) ? "" : " branch"));
+    p.id = `e-${a}-${b}`;
+    svg.appendChild(p);
+  }
+  for (const [id, s] of Object.entries(ST)) {
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("class", "st" + (s.human ? " human" : ""));
+    g.id = `s-${id}`;
+    const ly = s.top ? s.y - 30 : s.y + 34;
+    g.innerHTML = `<circle class="ring" cx="${s.x}" cy="${s.y}" r="20"/>
+      <circle class="o" cx="${s.x}" cy="${s.y}" r="11"/>
+      <text x="${s.x}" y="${ly}" text-anchor="middle">${s.label}</text>
+      <text class="id" x="${s.x}" y="${s.top ? ly - 16 : ly + 15}" text-anchor="middle">${id}</text>
+      <text class="n" x="${s.x + 18}" y="${s.y - 14}"></text>`;
+    svg.appendChild(g);
+  }
+}
+function lightEdge(a, b) { const e = document.getElementById(`e-${a}-${b}`); if (e) e.classList.add("run"); }
+function setNow(id, cls = "now") {
+  document.querySelectorAll(".st.now, .st.paused").forEach((g) => g.classList.remove("now", "paused"));
+  document.getElementById(`s-${id}`)?.classList.add(cls);
+}
+function visit(id) {
+  if (!ST[id]) return;
+  if (prev) lightEdge(prev, id);
+  visits[id] = (visits[id] || 0) + 1;
+  const g = document.getElementById(`s-${id}`);
+  g.classList.add("done");
+  if (visits[id] > 1) g.querySelector(".n").textContent = `×${visits[id]}`;
+  setNow(id);
+  prev = id;
+}
+function resetRoute() { for (const k in visits) delete visits[k]; prev = null; drawRoute(); }
+
+// ---------- streaming ----------
+function log(html, cls = "") {
+  const tr = $("trace");
+  if (tr.querySelector(".hint")) tr.innerHTML = "";
+  const li = document.createElement("li");
+  if (cls) li.className = cls;
+  li.innerHTML = `<span><span class="t">${((performance.now() - t0) / 1000).toFixed(1)}s</span>${html}</span>`;
+  tr.appendChild(li); tr.scrollTop = tr.scrollHeight;
+}
+function runstate(text, wait = false) { $("runstate").textContent = text; $("runstate").className = wait ? "wait" : ""; }
 
 async function stream(url, body) {
-  $("go").disabled = true; $("status").textContent = "running…";
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let i;
-    while ((i = buf.indexOf("\n")) >= 0) { handle(JSON.parse(buf.slice(0, i))); buf = buf.slice(i + 1); }
+  $("go").disabled = true; runstate("Running");
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`server answered ${res.status}`);
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) handle(JSON.parse(line)); }
+    }
+  } catch (e) {
+    handle({ type: "error", message: `Lost the connection to the server (${e.message}). Check that it is running, then scout again.` });
   }
   $("go").disabled = false;
-  if ($("status").textContent === "running…") $("status").textContent = "";
 }
 
 function handle(ev) {
-  if (ev.type === "started") { thread = ev.thread_id; log(`run <b>${ev.thread_id}</b> started`); }
-  else if (ev.type === "node") log(`<b>${esc(ev.node)}</b> ${esc(ev.summary)}`);
-  else if (ev.type === "interrupt") { log(`<b>⏸ paused</b> waiting for you`); showPause(ev.payload); $("status").textContent = "waiting for your answer"; }
-  else if (ev.type === "done") { log(`<b>✓ done</b>`); renderBrief(ev.brief); $("status").textContent = "done"; }
-  else if (ev.type === "error") { log(`<span class="err">error: ${esc(ev.message)}</span>`); $("status").textContent = "failed"; }
+  if (ev.type === "started") { thread = ev.thread_id; log(`Run <b>${esc(ev.thread_id)}</b> started`); }
+  else if (ev.type === "node") {
+    visit(ev.node);
+    const label = ST[ev.node]?.label || ev.node;
+    log(`<b>${esc(label)}</b> ${esc(ev.summary)}`);
+    marquee(`${label} ✱`, `${ev.summary} /`);
+  }
+  else if (ev.type === "interrupt") {
+    const at = ev.payload.type === "clarify" ? "clarify" : "review_plan";
+    if (prev) lightEdge(prev, at);
+    setNow(at, "paused");
+    log(`<b>Paused</b> waiting for your answer`, "wait");
+    runstate("Waiting for your answer", true);
+    marquee("Your turn ✱", "The agent paused to ask before spending searches /");
+    showPause(ev.payload);
+  }
+  else if (ev.type === "done") {
+    document.querySelectorAll(".st.now").forEach((g) => g.classList.remove("now"));
+    log(`<b>Brief ready</b>`); runstate("Finished");
+    marquee(`${ev.brief?.hiring_outlook?.rating || "Brief ready"} ✱`, `${ev.brief?.role || ""}, ${ev.brief?.location || ""} /`);
+    renderBrief(ev.brief);
+  }
+  else if (ev.type === "error") { log(`<span class="err">${esc(ev.message)}</span>`, "err"); runstate("Stopped with an error"); marquee("Run stopped ✱", `${ev.message} /`); }
+}
+
+function resume(value, label) {
+  $("pause").hidden = true; log(`<b>You answered</b> ${esc(label)}`, "wait");
+  stream(`/api/runs/${thread}/resume`, { value });
 }
 
 function showPause(p) {
   const box = $("pause"); box.hidden = false;
   if (p.type === "clarify") {
-    box.innerHTML = `<h2>The agent has ${p.questions.length} question${p.questions.length > 1 ? "s" : ""} (round ${p.round})</h2>` +
+    const n = p.questions.length;
+    box.innerHTML = `<h3>${n === 1 ? "One question" : `${n} questions`} first</h3>
+      <div class="sub">Your request could mean different things. Pick an answer or write your own.</div>` +
       p.questions.map((q) => `<div class="q"><p>${esc(q.question)}</p>
-        <div class="examples">${(q.options || []).map((o) => `<span class="chip opt" data-q="${q.id}" data-v="${esc(o)}">${esc(o)}</span>`).join("")}</div>
-        <input type="text" id="ans-${q.id}" placeholder="or type an answer" style="margin-top:6px"></div>`).join("") +
-      `<button id="send">Continue</button>`;
+        <div>${(q.options || []).map((o) => `<button type="button" class="tag opt" data-q="${esc(q.id)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+        <input type="text" id="ans-${esc(q.id)}" placeholder="Or type your own answer" aria-label="Answer: ${esc(q.question)}"></div>`).join("") +
+      `<button id="send" class="btn" type="button">Send answers</button>`;
     box.querySelectorAll(".opt").forEach((c) => c.onclick = () => {
       $(`ans-${c.dataset.q}`).value = c.dataset.v;
       box.querySelectorAll(`.opt[data-q="${c.dataset.q}"]`).forEach((x) => x.classList.toggle("on", x === c));
     });
     $("send").onclick = () => {
       const answers = Object.fromEntries(p.questions.map((q) => [q.id, $(`ans-${q.id}`).value]));
-      box.hidden = true; log(`<b>▶ resumed</b> ${esc(JSON.stringify(answers))}`);
-      stream(`/api/runs/${thread}/resume`, { value: { answers } });
+      resume({ answers }, Object.values(answers).filter(Boolean).join(", ") || "(no answer, use your judgement)");
     };
   } else {
-    box.innerHTML = `<h2>Review the search plan</h2><pre>${esc(JSON.stringify(p.plan, null, 2))}</pre>
-      <label>Change request (optional)</label><input type="text" id="edit" placeholder="e.g. add 'BI Analyst', last 60 days">
-      <div class="row"><button id="approve">Approve</button><button class="secondary" id="change">Apply change</button></div>`;
-    const go = (value, label) => { box.hidden = true; log(`<b>▶ resumed</b> ${esc(label)}`); stream(`/api/runs/${thread}/resume`, { value }); };
-    $("approve").onclick = () => go({ action: "approve" }, "plan approved");
-    $("change").onclick = () => { const v = $("edit").value.trim(); if (v) go({ action: "edit", instruction: v }, v); };
+    box.innerHTML = `<h3>Approve the plan</h3>
+      <div class="sub">These are the searches the agent is about to run.</div>
+      <pre>${esc(JSON.stringify(p.plan, null, 2))}</pre>
+      <input type="text" id="edit" placeholder="Change something, e.g. add BI Analyst, last 60 days" aria-label="Change to the plan">
+      <div><button id="approve" class="btn" type="button">Approve plan</button> <button class="tag" id="change" type="button" style="border-color:#fff;color:#fff">Apply change</button></div>`;
+    $("approve").onclick = () => resume({ action: "approve" }, "Approve plan");
+    $("change").onclick = () => { const v = $("edit").value.trim(); if (v) resume({ action: "edit", instruction: v }, v); };
   }
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// ---------- brief ----------
+function bandBar(b) {
+  const lo = b.low * 0.75, hi = b.high * 1.25, w = (v) => ((v - lo) / (hi - lo)) * 100;
+  return `<div class="band" aria-hidden="true"><span style="left:${w(b.low)}%;width:${w(b.high) - w(b.low)}%"></span><em style="left:${w(b.median)}%"></em></div>`;
+}
 function renderBrief(b) {
-  if (!b) { $("brief").innerHTML = `<div class="empty err">No brief produced.</div>`; return; }
+  if (!b) { $("brief").innerHTML = `<div class="empty"><strong>No brief came back</strong>The run ended without a brief. The step list shows where it stopped.</div>`; return; }
   const n = b.run_notes, o = b.hiring_outlook, r = b.recommendations, d = b.market_detail || {};
   const band = r.salary_band;
-  const cls = o.rating.split(" ")[0];
-  let h = `<h1>${esc(b.role)} · ${esc(b.location)}</h1>
-    <div class="meta">${n.postings_analysed} postings analysed · ${esc(n.data_source)} · ${esc(n.generated_at)}</div>
-    <div class="outlook"><span class="why">Hiring outlook</span><strong class="${cls}">${esc(o.rating)}</strong>
-      <span>${esc(o.reason)}${o.low_evidence ? " <i class='why'>(low evidence)</i>" : ""}</span></div>
-    <p>${esc(b.summary)}</p>
-    <div class="grid3">
-      <div class="stat"><div class="k">Suggested title</div><div class="v">${esc(r.job_title)}</div></div>
-      <div class="stat"><div class="k">Salary band (annual, P25 to P75)</div><div class="v">${band ? `${money(band.low, band.currency)} to ${Math.round(band.high).toLocaleString("en-US")}` : "not enough data"}</div>
-        <div class="why">${band ? `median ${money(band.median, band.currency)} · ${band.based_on_postings} postings · ${band.confidence}` : ""}</div></div>
-      <div class="stat"><div class="k">Lead the JD with</div><div class="v" style="font-size:14px">${esc(r.lead_skills.join(", ") || "—")}</div></div>
+  let h = `<h2 class="role display">${esc(b.role)}<br>${esc(b.location)}</h2>
+    <div class="src">${n.postings_analysed} postings analysed from ${esc(n.data_source)} on ${esc(when(n.generated_at))}</div>
+    <div class="verdict"><span class="r">${esc(o.rating)}</span><span>${esc(o.reason)}${o.low_evidence ? " Few postings, so treat this as a rough read." : ""}</span></div>
+    <p class="sum">${esc(b.summary)}</p>
+    <div class="facts">
+      <div><div class="k">Title to advertise</div><div class="v">${esc(r.job_title)}</div></div>
+      <div><div class="k">Annual salary, middle half</div>
+        ${band ? `<div class="v">${money(band.low, band.currency)}–${Math.round(band.high).toLocaleString("en-US")}</div>${bandBar(band)}
+        <div class="n">Median ${money(band.median, band.currency)} from ${band.based_on_postings} postings, ${esc(band.confidence)} confidence</div>`
+        : `<div class="v">Not enough salary data</div>`}</div>
+      <div><div class="k">Lead the job ad with</div><div class="v">${esc(r.lead_skills.slice(0, 4).join(", ") || "No clear signal")}</div></div>
     </div>
-    <h2>Insights</h2><table><tr><th>Finding</th><th>Confidence</th><th class="num">Postings</th></tr>
-    ${b.insights.map((i) => `<tr><td>${esc(i.statement)}</td><td><span class="tag ${i.confidence}">${i.confidence}</span><div class="why">${esc(i.confidence_reason)}</div></td><td class="num">${i.supporting_postings}</td></tr>`).join("")}</table>`;
+    <h3>What the postings show</h3><ul class="svc">
+    ${b.insights.map((i, k) => `<li><span class="ix">${String(k + 1).padStart(2, "0")}</span>
+      <div class="body"><div class="stmt">${esc(i.statement)}</div><div class="why">${esc(i.confidence_reason)}</div>
+        <div class="chips"><span class="chip ${i.confidence}">${i.confidence} confidence</span><span class="chip">${i.supporting_postings} postings</span></div></div>
+      <span class="arr">${ARROW}</span></li>`).join("")}</ul>`;
   const sk = (d.skills || {}).top || [];
-  if (sk.length) {
-    const max = sk[0].share || 1;
-    h += `<h2>Most requested skills</h2><table><tr><th>Skill</th><th style="width:45%"></th><th class="num">Postings</th><th class="num">Share</th></tr>
-      ${sk.slice(0, 12).map((s) => `<tr><td>${esc(s.skill)}</td><td><div class="bar"><i style="width:${(s.share / max) * 100}%"></i></div></td><td class="num">${s.postings}</td><td class="num">${Math.round(s.share * 100)}%</td></tr>`).join("")}</table>`;
-  }
+  if (sk.length) h += `<h3>Skills employers ask for</h3><div class="skills">${sk.slice(0, 14).map((s) => `<span>${esc(s.skill)}<b>${Math.round(s.share * 100)}%</b></span>`).join("")}</div>`;
   const emp = (d.demand || {}).top_employers || [];
-  if (emp.length) h += `<h2>Top hiring employers</h2><table>${emp.map((e) => `<tr><td>${esc(e.employer)}</td><td class="num">${e.postings}</td></tr>`).join("")}</table>`;
-  h += `<h2>Run notes</h2><ul class="notes">
-    <li><b>Questions asked:</b> ${n.questions_and_answers.length ? n.questions_and_answers.map((q) => `${esc(q.question)} → <b>${esc(q.answer)}</b>`).join("; ") : "none (request was clear)"}</li>
-    <li><b>Search:</b> ${n.search_rounds.map((x) => `round ${x.round}: ${x.queries.length} queries, ${x.new_unique_postings} new, ${x.relevant_after_round} relevant${x.plan_change.length ? ` (${esc(x.plan_change.join("; "))})` : ""}`).join(" · ") || "none"}</li>
-    <li><b>Postings:</b> ${n.postings_fetched} fetched, ${n.duplicates_removed} duplicates removed, ${n.postings_relevant} relevant, ${n.postings_analysed} analysed in ${n.analysis_batches} batch(es)</li>
+  h += `<div class="two">`;
+  if (emp.length) h += `<div><h3>Who is hiring</h3><ul class="emp">${emp.map((e) => `<li><span>${esc(e.employer)}</span><span>${e.postings}</span></li>`).join("")}</ul></div>`;
+  h += `<div><h3>How it got here</h3><ul class="notes">
+    <li>${n.questions_and_answers.length ? "Asked: " + n.questions_and_answers.map((q) => `${esc(q.question)} <b>${esc(q.answer)}</b>`).join("; ") : "Asked no questions, the request was clear."}</li>
+    ${n.search_rounds.map((x) => `<li>Search round ${x.round}: ${x.queries.length} searches, ${x.new_unique_postings} new postings, ${x.relevant_after_round} relevant so far${x.plan_change.length ? `. Changed: ${esc(x.plan_change.join("; "))}` : ""}</li>`).join("")}
+    <li>${n.postings_fetched} fetched, ${n.duplicates_removed} duplicates removed, ${n.postings_relevant} relevant, read in ${n.analysis_batches} parallel batch${n.analysis_batches === 1 ? "" : "es"}</li>
     ${n.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}
-    ${n.warnings.map((w) => `<li class="err">${esc(w)}</li>`).join("")}</ul>
+    ${n.warnings.map((w) => `<li class="warn">${esc(w)}</li>`).join("")}</ul></div></div>
     <details><summary>Outlook signals</summary><pre>${esc(JSON.stringify({ tension_score: o.tension_score, ...o.signals }, null, 2))}</pre></details>
-    <details><summary>Evidence: ${b.evidence.length} cited postings</summary><ul>${b.evidence.map((e) => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>, ${esc(e.company)} <span class="why">${esc(e.id)}</span></li>`).join("")}</ul></details>
-    <details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details>`;
+    <details><summary>${b.evidence.length} postings cited as evidence</summary><ul class="notes">${b.evidence.map((e) => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>, ${esc(e.company)}</li>`).join("")}</ul></details>
+    <details><summary>Full brief as JSON</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details>`;
   $("brief").innerHTML = h;
 }
 
-// ---- keep-alive ticker: ping /healthz every 30 s, re-render the label every second
+// ---------- keep-alive ticker: ping /healthz every 30 s, relabel every second ----------
 const ticker = { lastOk: 0, uptime: 0, uptimeAt: 0, fails: 0, keepAlive: null, state: "" };
 const fmtDur = (s) => s < 60 ? `${Math.floor(s)}s` : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
 async function ping() {
@@ -222,28 +485,30 @@ async function ping() {
   finally { clearTimeout(t); renderTicker(); }
 }
 function renderTicker() {
-  const el = $("ticker"); const now = Date.now();
-  let state, text;
+  const now = Date.now(); let state, text;
   if (ticker.fails === 0 && ticker.lastOk) {
-    const up = ticker.uptime + (now - ticker.uptimeAt) / 1000;
     state = "live";
-    text = `Live · up ${fmtDur(up)} · checked ${fmtDur((now - ticker.lastOk) / 1000)} ago` +
-           (ticker.keepAlive?.enabled ? " · keep-alive on" : "");
-  } else if (ticker.fails < 3) { state = "waking"; text = ticker.lastOk ? "Reconnecting…" : "Waking server…"; }
-  else { state = "down"; text = `Offline · retrying (${ticker.fails})`; }
-  if (state !== ticker.state) { el.className = state; ticker.state = state; }
+    text = `Live ${fmtDur(ticker.uptime + (now - ticker.uptimeAt) / 1000)}, checked ${fmtDur((now - ticker.lastOk) / 1000)} ago` + (ticker.keepAlive?.enabled ? ", kept awake" : "");
+  } else if (ticker.fails < 3) { state = "waking"; text = ticker.lastOk ? "Reconnecting" : "Waking the server"; }
+  else { state = "down"; text = `Server not answering, retry ${ticker.fails}`; }
+  if (state !== ticker.state) { $("ticker").className = state; ticker.state = state; }
   $("tick-text").textContent = text;
 }
-ping();
-setInterval(ping, 30000);
-setInterval(renderTicker, 1000);
+ping(); setInterval(ping, 30000); setInterval(renderTicker, 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
 
-$("go").onclick = () => {
-  const request = $("req").value.trim(); if (!request) return;
-  t0 = performance.now(); $("trace").innerHTML = ""; $("pause").hidden = true;
-  $("brief").innerHTML = `<div class="empty">Working… watch the trace on the left.</div>`;
-  stream("/api/runs", { request, user_id: $("user").value, review_plan: $("review").checked });
+// ---------- start ----------
+drawRoute();
+document.querySelectorAll(".pick").forEach((c) => c.onclick = () => { $("req").value = c.dataset.v; $("req").focus(); });
+$("again").onclick = () => { scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => $("req").focus({ preventScroll: true }), 500); };
+$("ask").onsubmit = (e) => {
+  e.preventDefault();
+  const request = $("req").value.trim(); if (!request) { $("req").focus(); return; }
+  t0 = performance.now(); resetRoute(); $("pause").hidden = true; $("trace").innerHTML = "";
+  $("brief").innerHTML = `<div class="empty"><strong>Scouting ${esc(request)}</strong>Follow the route. The brief lands here when the agent finishes.</div>`;
+  marquee(`Scouting ${request} ✱`, "Reading the request /");
+  $("route").scrollIntoView({ behavior: "smooth", block: "start" });
+  stream("/api/runs", { request, user_id: $("user").value.trim() || "default", review_plan: $("review").checked });
 };
 </script>
 </body>
