@@ -35,7 +35,8 @@ def _summary(node: str, update: dict[str, Any]) -> str:
         calls = getattr(last, "tool_calls", None) or []
         if calls:
             return "Model requested: " + "; ".join(f"{c['args'].get('what')} p{c['args'].get('page', 1)}" for c in calls)
-        return "Model stopped searching" + (f": {str(last.content)[:120]}" if last is not None and last.content else "")
+        text = (last.text if last is not None else "").strip()  # .text joins content blocks (Responses API)
+        return "Model stopped searching" + (f": {text[:120]}" if text else "")
     if node == "tools":
         rc = u.get("round_calls", [])
         return f"Fetched; {len(u.get('postings', {}))} unique postings so far" + (

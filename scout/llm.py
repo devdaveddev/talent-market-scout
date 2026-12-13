@@ -18,8 +18,10 @@ class MalformedOutput(ValueError):
 def _build(provider: str, model: str, max_tokens: int, effort: str = "medium") -> BaseChatModel:
     if provider == "openai":
         from langchain_openai import ChatOpenAI
-        # GPT-5 models are reasoning models: no temperature; depth is set with reasoning_effort.
-        return ChatOpenAI(model=model, max_tokens=max_tokens, reasoning_effort=effort, timeout=180, max_retries=2)
+        # GPT-5 models are reasoning models: no temperature; depth is set with reasoning effort.
+        # Chat Completions refuses function tools together with reasoning, so use the Responses API.
+        return ChatOpenAI(model=model, max_tokens=max_tokens, reasoning={"effort": effort},
+                          use_responses_api=True, timeout=180, max_retries=2)
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(model=model, temperature=0, max_output_tokens=max_tokens, timeout=120, max_retries=2)

@@ -37,6 +37,8 @@ from scout.memory import load_prefs
 from scout.runner import ScoutRunner
 
 logging.basicConfig(level=logging.INFO)
+# httpx logs full request URLs, and Adzuna takes its key as a query parameter
+logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("web")
 STARTED = time.time()
 KEEP_ALIVE_URL = (os.getenv("KEEP_ALIVE_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").rstrip("/")
@@ -134,4 +136,4 @@ def healthz_head():
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
