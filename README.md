@@ -219,6 +219,9 @@ repo. [`render.yaml`](render.yaml) defines the service (build with `uv`, start `
 * **Keep-alive:** free Render services sleep after ~15 idle minutes. The app pings its own public URL
   (`RENDER_EXTERNAL_URL`, which Render sets) at `/healthz` every `KEEP_ALIVE_INTERVAL` seconds (default 600), so it
   stays awake. Locally the loop is off unless `KEEP_ALIVE_URL` is set.
+* **External keep-alive:** a sleeping app cannot wake itself, so
+  [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) also pings `/healthz` from GitHub Actions
+  every 10 minutes. Set the repo variable `KEEP_ALIVE_URL` to the Render URL to turn it on; without it the job skips.
 * **Ticker:** the page header pings `/healthz` every 30 s and shows *Live · uptime · last check · keep-alive on*,
   amber while the server is waking, red after 3 failed checks.
 * Render's disk is ephemeral: saved preferences (`data/memory.sqlite`) and the response cache reset on each deploy,
