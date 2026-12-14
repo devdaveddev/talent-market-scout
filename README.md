@@ -4,7 +4,9 @@ A human-in-the-loop agent built with **LangGraph** and **LangChain**. It turns a
 `"Data Analyst, Bangalore"` into a short, evidence-backed **talent market brief**: how many jobs are open, what they
 pay, which skills employers want, and how hard the role will be to fill. Every number in the brief is computed from
 real postings fetched live from the [Adzuna](https://developer.adzuna.com/) jobs API, and each insight lists the
-postings behind it.
+postings behind it. Every cited posting links to the live job opening, in the web page and in the Markdown brief,
+so a reader can open the ad and check the number. Tracking parameters that carry the app id are stripped from
+those links.
 
 Example session (abridged; the full real runs are in [`samples/`](samples/)):
 
