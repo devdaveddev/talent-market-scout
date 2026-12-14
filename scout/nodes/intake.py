@@ -47,7 +47,7 @@ def intake(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
             HumanMessage(prompts.INTAKE_HUMAN.format(request=state["raw_request"], answers=_answers_text(state),
                                                      preferences=json.dumps(prefs) if prefs else "(none)")),
         ])
-    except Exception as e:  # model down or unusable output: keep going with a naive parse
+    except Exception as e:
         log.warning("intake LLM failed: %s", e)
         warnings.append(f"Request parsing fell back to a simple 'role, location' split ({type(e).__name__}).")
         parsed = _fallback_parse(state["raw_request"], prefs)
@@ -56,7 +56,6 @@ def intake(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
         parsed.country_code = parsed.country_code.lower().strip()
     ambiguities: list[Ambiguity] = list(parsed.ambiguities)
 
-    # Deterministic checks the model cannot talk its way around.
     if not parsed.role_title and not any(a.field == "role" for a in ambiguities):
         ambiguities.insert(0, Ambiguity(field="role", why="No job title could be identified.",
                                         question="Which job title should I research?", options=[],
@@ -73,7 +72,6 @@ def intake(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
     assumptions: list[str] = []
     unsupported = False
     if ambiguities and rounds >= ctx.max_clarify_rounds:
-        # Asked enough: stop pausing, proceed on stated defaults, and say so in the brief.
         for a in ambiguities:
             assumptions.append(f"Still unclear after {rounds} round(s) of questions ({a.why}) "
                                f"Assumed: {a.default_assumption}.")
@@ -118,7 +116,7 @@ def _answer_for(resume: Any, q: dict, index: int) -> str:
             return str(value).strip()
     if isinstance(resume, list):
         return str(resume[index]).strip() if index < len(resume) else ""
-    return str(resume or "").strip()  # one free-text answer covers every question
+    return str(resume or "").strip()
 
 
 def clarify(state: ScoutState) -> dict[str, Any]:

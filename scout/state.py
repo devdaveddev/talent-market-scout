@@ -15,37 +15,37 @@ from langchain_core.messages import AnyMessage
 
 
 class ScoutState(TypedDict, total=False):
-    raw_request: str                 # the hiring request exactly as typed
-    user_id: str                     # namespace for long-term memory
+    raw_request: str
+    user_id: str
 
-    preferences: dict[str, Any]      # loaded from the LangGraph Store (currency, country, ...)
-    request: dict[str, Any]          # ParsedRequest: role, location, country, seniority, currency
-    pending_questions: list[dict]    # Ambiguity objects waiting for the user (empty = request clear)
-    clarify_rounds: int              # how many times we paused to ask (capped by RunContext)
-    qa_log: list[dict]               # every question asked and answer given (both pauses)
-    unsupported: bool                # no searchable country after clarification: skip to the brief
+    preferences: dict[str, Any]
+    request: dict[str, Any]
+    pending_questions: list[dict]
+    clarify_rounds: int
+    qa_log: list[dict]
+    unsupported: bool
 
-    plan: dict[str, Any]             # current SearchPlan
-    plan_revisions: int              # edits made at the plan-review pause
+    plan: dict[str, Any]
+    plan_revisions: int
 
-    scout_log: list[AnyMessage]      # the scout LLM's conversation for the CURRENT fetch round
-    tool_calls_this_round: int       # API budget used in this round
-    round_calls: list[dict]          # the tool calls of the current round (query, returned, new)
-    round_changes: list[str]         # what the last broaden step changed in the plan
-    postings: dict[str, dict]        # deduplicated postings, keyed by Adzuna id
-    fingerprints: dict[str, str]     # title+company+city fingerprint -> kept posting id (dedupe)
+    scout_log: list[AnyMessage]
+    tool_calls_this_round: int
+    round_calls: list[dict]
+    round_changes: list[str]
+    postings: dict[str, dict]
+    fingerprints: dict[str, str]
     duplicates_removed: int
-    market_totals: dict[str, int]    # Adzuna's total match count per query (market-wide volume)
-    search_rounds: list[dict]        # per-round log for run notes
-    fetch_round: int                 # 0 = first fetch, 1-2 = broadened retries
-    relevant_ids: list[str]          # postings whose titles match the plan
-    shortfall: bool                  # still below min_relevant after the last allowed retry
+    market_totals: dict[str, int]
+    search_rounds: list[dict]
+    fetch_round: int
+    relevant_ids: list[str]
+    shortfall: bool
 
     analysis_batches: int
-    extractions: Annotated[list[dict], operator.add]   # PostingExtraction dicts from every batch
-    facts: dict[str, Any]            # deterministic market facts + evidence cards
+    extractions: Annotated[list[dict], operator.add]
+    facts: dict[str, Any]
 
-    brief: dict[str, Any]            # MarketBrief (JSON)
+    brief: dict[str, Any]
     brief_markdown: str
 
     assumptions: Annotated[list[str], operator.add]

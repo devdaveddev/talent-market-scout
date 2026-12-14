@@ -6,9 +6,9 @@ from scout.memory import load_prefs, remember, save_prefs, user_space
 def test_observed_fact_never_overrides_explicit():
     store = InMemoryStore()
     assert remember(store, "Ana", "currency", "USD", "explicit")
-    assert not remember(store, "ana", "currency", "INR", "observed")   # user ids are case-insensitive
+    assert not remember(store, "ana", "currency", "INR", "observed")
     assert load_prefs(store, "ana")["currency"] == "USD"
-    assert remember(store, "ana", "currency", "EUR", "explicit")       # the user can change their mind
+    assert remember(store, "ana", "currency", "EUR", "explicit")
     item = store.get(user_space("ana"), "currency").value
     assert (item["value"], item["source"], item["times_seen"]) == ("EUR", "explicit", 1)
 

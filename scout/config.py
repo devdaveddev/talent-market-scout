@@ -27,17 +27,17 @@ class RunContext:
     they are passed again on every invoke/resume.
     """
 
-    review_plan: bool = False        # second human-in-the-loop pause (approve/edit the plan)
-    min_relevant: int = 30           # "enough postings?" threshold
-    target_postings: int = 150       # what the scout aims to collect
-    max_broaden: int = 2             # spec: broaden at most twice
-    max_clarify_rounds: int = 2      # ask at most twice, then assume and say so
-    tool_calls_per_round: int = 6    # API budget per fetch round
-    batch_size: int = 40             # postings per analysis batch (Send fan-out)
-    max_analyse: int = 400           # cap on postings sent to the LLM (cost guard)
+    review_plan: bool = False
+    min_relevant: int = 30
+    target_postings: int = 150
+    max_broaden: int = 2
+    max_clarify_rounds: int = 2
+    tool_calls_per_round: int = 6
+    batch_size: int = 40
+    max_analyse: int = 400
 
 
-ADZUNA_COUNTRIES: dict[str, str] = {  # country code -> local currency
+ADZUNA_COUNTRIES: dict[str, str] = {
     "gb": "GBP", "us": "USD", "at": "EUR", "au": "AUD", "be": "EUR", "br": "BRL",
     "ca": "CAD", "ch": "CHF", "de": "EUR", "es": "EUR", "fr": "EUR", "in": "INR",
     "it": "EUR", "mx": "MXN", "nl": "EUR", "nz": "NZD", "pl": "PLN", "sg": "SGD",
@@ -52,9 +52,6 @@ COUNTRY_NAMES: dict[str, str] = {
     "za": "South Africa",
 }
 
-# Approximate static FX rates (1 unit -> USD). Used ONLY when the user asks for a
-# currency other than the market's local one; every conversion is logged as an
-# assumption in the brief's run notes.
 FX_TO_USD: dict[str, float] = {
     "USD": 1.0, "GBP": 1.27, "EUR": 1.08, "INR": 0.0118, "AUD": 0.65, "CAD": 0.72,
     "CHF": 1.13, "BRL": 0.18, "MXN": 0.054, "NZD": 0.59, "PLN": 0.25, "SGD": 0.74,
@@ -62,10 +59,7 @@ FX_TO_USD: dict[str, float] = {
 }
 FX_NOTE = "approximate static FX rates bundled with the agent (not live)"
 
-# Salary period detection. A posting's pay is read as hourly / monthly when the
-# text says so; otherwise these magnitude caps (local currency) catch the
-# obvious cases. Above the monthly cap a value is treated as annual.
-PAY_CAPS: dict[str, tuple[float, float]] = {  # currency -> (hourly_max, monthly_max)
+PAY_CAPS: dict[str, tuple[float, float]] = {
     "USD": (250, 15_000), "GBP": (200, 12_000), "EUR": (200, 12_000), "CAD": (300, 16_000),
     "AUD": (300, 16_000), "NZD": (300, 14_000), "CHF": (250, 15_000), "SGD": (300, 20_000),
     "INR": (3_000, 200_000), "BRL": (500, 40_000), "MXN": (1_500, 120_000),
@@ -74,26 +68,23 @@ PAY_CAPS: dict[str, tuple[float, float]] = {  # currency -> (hourly_max, monthly
 HOURS_PER_YEAR = 2080
 DAYS_PER_YEAR = 260
 
-# Annualised values outside this band (in USD-equivalent) are treated as data errors.
 PLAUSIBLE_ANNUAL_USD = (1_500, 1_500_000)
 
 
-# See README "Confidence tags" for the reasoning behind each number.
-
-CONF_PROPORTION_HIGH = 0.12      # Wilson 95% half-width (share insights)
+CONF_PROPORTION_HIGH = 0.12
 CONF_PROPORTION_MEDIUM = 0.20
 CONF_MIN_N_HIGH = 30
 CONF_MIN_N_MEDIUM = 10
-CONF_SALARY_MAX_REL_IQR = 0.60   # (p75 - p25) / median, "consistent" pay evidence
+CONF_SALARY_MAX_REL_IQR = 0.60
 
 OUTLOOK_WEIGHTS = {"freshness": 0.35, "breadth": 0.25, "repost": 0.20, "volume": 0.20}
-OUTLOOK_BANDS = (0.35, 0.55)     # < first = Favourable, < second = Competitive, else Hard to fill
-VOLUME_SATURATION = 20_000       # market-wide ad count at which the volume signal maxes out
+OUTLOOK_BANDS = (0.35, 0.55)
+VOLUME_SATURATION = 20_000
 
 
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
-ADZUNA_MIN_INTERVAL = float(os.getenv("ADZUNA_MIN_INTERVAL", "1.0"))   # seconds between calls
+ADZUNA_MIN_INTERVAL = float(os.getenv("ADZUNA_MIN_INTERVAL", "1.0"))
 ADZUNA_CACHE_TTL_HOURS = float(os.getenv("ADZUNA_CACHE_TTL_HOURS", "6"))
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai").lower()

@@ -12,7 +12,6 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-# squash-key -> canonical display name
 ALIASES: dict[str, str] = {
     "postgres": "PostgreSQL", "postgresql": "PostgreSQL", "psql": "PostgreSQL",
     "mssql": "SQL Server", "sqlserver": "SQL Server", "microsoftsqlserver": "SQL Server", "tsql": "SQL Server",
@@ -52,7 +51,6 @@ ALIASES: dict[str, str] = {
     "html": "HTML", "html5": "HTML", "css": "CSS", "css3": "CSS",
 }
 
-# strips ' 15', ' 3.11', '-v14' (a separator is required so 'S3' and 'K8s' survive)
 _VERSION = re.compile(r"(?:[\s\-_]+v?|\s*v)\d+(?:\.\d+)*$")
 
 
@@ -68,7 +66,7 @@ def canonical(name: str) -> str | None:
     key = squash(name)
     if not key:
         return None
-    return ALIASES.get(key, key)  # unknown skills fall back to their squash key
+    return ALIASES.get(key, key)
 
 
 def count_skills(per_posting: dict[str, list[str]]) -> tuple[Counter, dict[str, str], dict[str, list[str]]]:

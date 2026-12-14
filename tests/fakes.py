@@ -108,7 +108,7 @@ class FakeLLM:
                                           "options": ["Software", "Civil"], "default_assumption": "Software Engineer"},
                                          {"field": "location", "why": "Texas is big.", "question": "All of Texas or a city?",
                                           "options": ["All of Texas", "Austin"], "default_assumption": "All of Texas"}])
-            if "A: whatever" in text:  # vague answer: still unclear
+            if "A: whatever" in text:
                 return ParsedRequest(role_title=None, location="Texas", country_code="us", ambiguities=[
                     {"field": "role", "why": "Still unclear.", "question": "Software or civil?", "options": [],
                      "default_assumption": "Software Engineer"}])

@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)  # request URLs carry the Adzuna key
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
     ctx = RunContext(review_plan=args.review_plan, min_relevant=args.min_relevant, target_postings=args.target)
     runner = ScoutRunner()

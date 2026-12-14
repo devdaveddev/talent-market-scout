@@ -18,8 +18,6 @@ class MalformedOutput(ValueError):
 def _build(provider: str, model: str, max_tokens: int, effort: str = "medium") -> BaseChatModel:
     if provider == "openai":
         from langchain_openai import ChatOpenAI
-        # GPT-5 models are reasoning models: no temperature; depth is set with reasoning effort.
-        # Chat Completions refuses function tools together with reasoning, so use the Responses API.
         return ChatOpenAI(model=model, max_tokens=max_tokens, reasoning={"effort": effort},
                           use_responses_api=True, timeout=180, max_retries=2)
     if provider == "google":
@@ -58,7 +56,6 @@ def structured(schema: type, tier: str = "main") -> Runnable:
     4. If a fallback model is configured, it gets the same request after that.
     """
     def chain_for(model: BaseChatModel) -> Runnable:
-        # OpenAI uses strict JSON-schema output by default (see LLMOutput in schemas.py).
         return model.with_structured_output(schema) | RunnableLambda(_require)
 
     chain = chain_for(chat_model(tier)).with_retry(stop_after_attempt=2)

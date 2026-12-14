@@ -24,7 +24,7 @@ from . import config
 Source = Literal["explicit", "observed"]
 _ROOT = ("scout", "user")
 _RECENT_LIMIT = 5
-_process_resources = ExitStack()  # keeps the SQLite connection open for the life of the process
+_process_resources = ExitStack()
 
 
 def user_space(user_id: str) -> tuple[str, ...]:

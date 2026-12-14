@@ -45,18 +45,13 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None, store: BaseStor
     g.add_node("remember", remember)
 
     g.add_edge(START, "intake")
-    # Decision 1: request clear?  (clarify loops back into intake with the answers)
     g.add_conditional_edges("intake", route_after_intake, ["clarify", "plan", "write_brief"])
     g.add_edge("clarify", "intake")
-    # Optional pause 2: review_plan routes itself with Command(goto=...)
     g.add_conditional_edges("plan", route_after_plan, ["review_plan", "scout"])
-    # Tool-calling loop: the model chooses queries until it stops or the budget is spent
     g.add_conditional_edges("scout", route_scout, ["tools", "assess"])
     g.add_edge("tools", "scout")
-    # Decision 2: enough postings?  (at most 2 broadened retries)
     g.add_conditional_edges("assess", route_coverage, ["broaden", "prepare_analysis"])
     g.add_edge("broaden", "scout")
-    # Parallel batch analysis with Send, fan-in at merge
     g.add_conditional_edges("prepare_analysis", fan_out, ["analyse_batch", "merge"])
     g.add_edge("analyse_batch", "merge")
     g.add_edge("merge", "write_brief")

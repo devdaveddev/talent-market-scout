@@ -31,7 +31,7 @@ _TAG = re.compile(r"<[^>]+>")
 class JobsAPIError(Exception):
     def __init__(self, kind: str, message: str):
         super().__init__(message)
-        self.kind = kind  # auth | bad_request | rate_limited | timeout | server | network | unsupported
+        self.kind = kind
 
 
 class JobsClient(Protocol):
@@ -72,7 +72,6 @@ def normalise_posting(raw: dict[str, Any], country: str) -> dict[str, Any]:
         "created": raw.get("created"),
         "salary_min": _to_float(raw.get("salary_min")),
         "salary_max": _to_float(raw.get("salary_max")),
-        # Adzuna fills in its own *estimate* when the ad has no pay; we must not count those.
         "salary_is_predicted": str(raw.get("salary_is_predicted", "0")) == "1",
         "contract_time": raw.get("contract_time"),
         "contract_type": raw.get("contract_type"),
@@ -120,7 +119,7 @@ class AdzunaClient:
             return hit
         last_error: JobsAPIError | None = None
         for attempt in range(1, self.max_attempts + 1):
-            with self._lock:  # throttle: keep calls at least min_interval apart
+            with self._lock:
                 wait = self.min_interval - (time.monotonic() - self._last_call)
                 if wait > 0:
                     time.sleep(wait)

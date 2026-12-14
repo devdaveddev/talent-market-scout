@@ -12,7 +12,7 @@ def test_web_pause_and_resume(fake_llm, fake_jobs, monkeypatch):
     import web.app as webapp
     from scout.runner import ScoutRunner
     monkeypatch.setattr(webapp, "runner", ScoutRunner(store=InMemoryStore()))
-    monkeypatch.setattr(webapp, "ACCESS_CODE", "")  # a local .env may set one
+    monkeypatch.setattr(webapp, "ACCESS_CODE", "")
     client = TestClient(webapp.app)
 
     evs = _events(client.post("/api/runs", json={"request": "Engineer, Texas", "user_id": "w"}))
@@ -41,4 +41,4 @@ def test_access_code_gates_runs(fake_llm, fake_jobs, monkeypatch):
     assert client.post("/api/runs/abc/resume", json={"value": "x"}).status_code == 401
     ok = client.post("/api/runs", json={"request": "Data Analyst, Bangalore"}, headers={"X-Access-Code": "letmein"})
     assert ok.status_code == 200 and _events(ok)[-1]["type"] == "done"
-    assert client.get("/healthz").status_code == 200      # health check stays open for Render
+    assert client.get("/healthz").status_code == 200

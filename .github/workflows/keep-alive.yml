@@ -1,12 +1,8 @@
-# External keep-alive for the Render free tier, which sleeps after ~15 minutes without traffic.
-# The app also pings itself, but a sleeping app cannot wake itself, so this pings from outside.
-# Set the repo variable KEEP_ALIVE_URL (Settings > Secrets and variables > Actions > Variables)
-# to the Render URL.
 name: keep-alive
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may delay scheduled runs by a few minutes)
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -21,7 +17,6 @@ jobs:
           URL: ${{ vars.KEEP_ALIVE_URL }}
         run: |
           if [ -z "$URL" ]; then echo "KEEP_ALIVE_URL is not set, skipping"; exit 0; fi
-          # a cold start can take up to a minute, so allow retries
           curl -fsS --retry 4 --retry-delay 15 --retry-all-errors --max-time 60 \
             "${URL%/}/healthz?source=github-actions"
           echo

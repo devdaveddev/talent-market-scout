@@ -77,7 +77,7 @@ def _write_narrative(facts: dict, warnings: list[str]) -> tuple[BriefNarrative, 
         messages += [AIMessage(content=narrative.model_dump_json()),
                      HumanMessage(prompts.WRITER_RETRY.format(violations=json.dumps(bad)))]
     assert narrative is not None
-    if bad:  # still ungrounded after the retry: swap only the offending fields for template text
+    if bad:
         notes.append("Replaced writer text that contained numbers not found in the data: " + ", ".join(bad))
         if "summary" in bad:
             narrative.summary = fallback.summary
@@ -86,7 +86,6 @@ def _write_narrative(facts: dict, warnings: list[str]) -> tuple[BriefNarrative, 
         for ins in narrative.insights:
             if f"insight:{ins.insight_id}" in bad:
                 ins.statement = next(c["fallback_statement"] for c in facts["cards"] if c["id"] == ins.insight_id)
-    # choices must come from the computed lists
     titles = [t["title"] for t in facts["candidate_titles"]]
     if titles and narrative.recommended_title not in titles:
         narrative.recommended_title = fallback.recommended_title
@@ -110,7 +109,7 @@ def write_brief(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, An
         facts.pop("assumptions"), facts.pop("warnings")
     if facts["counts"]["relevant"]:
         narrative, notes = _write_narrative(facts, warnings)
-    else:  # nothing to analyse: do not ask a model to write about no data
+    else:
         narrative, notes = _fallback_narrative(facts), []
         if state.get("unsupported"):
             narrative.summary = ("No search was run: the request could not be resolved to a job title and a "

@@ -9,11 +9,11 @@ from scout.skills import canonical, count_skills
 def test_skill_variants_merge_and_count_once_per_posting():
     counts, display, ids = count_skills({"a": ["Postgres", "PostgreSQL", "SQL"], "b": ["postgresql 15", "power-bi"],
                                          "c": ["PowerBI", "K8s", "AWS S3"]})
-    assert counts["PostgreSQL"] == 2          # 'a' counted once despite two spellings
+    assert counts["PostgreSQL"] == 2
     assert counts["Power BI"] == 2
     assert canonical("K8s") == "Kubernetes"
     assert canonical("Python 3.11") == "Python"
-    assert canonical("S3") == "s3"            # version stripping needs a separator
+    assert canonical("S3") == "s3"
 
 
 def test_title_relevance():
@@ -31,7 +31,7 @@ def test_annualise_periods():
     assert annualise({**base, "salary_min": 50_000, "salary_max": 70_000}, None, "INR")[1] == "monthly"
     assert annualise({**base, "salary_min": 900_000, "salary_max": 1_100_000}, None, "INR") == (1_000_000, "annual")
     assert annualise({**base, "salary_min": 90_000, "salary_max": 110_000, "salary_is_predicted": True}, None, "USD") is None
-    assert annualise({**base, "salary_min": 5, "salary_max": 5}, "annual", "USD") is None  # implausible
+    assert annualise({**base, "salary_min": 5, "salary_max": 5}, "annual", "USD") is None
 
 
 def test_dedupe_by_id_and_fingerprint():
@@ -44,7 +44,7 @@ def test_dedupe_by_id_and_fingerprint():
 
 
 def test_confidence_thresholds():
-    assert proportion_confidence(30, 60)[0] == "Medium"   # ±12.4 pts
+    assert proportion_confidence(30, 60)[0] == "Medium"
     assert proportion_confidence(60, 120)[0] == "High"
     assert proportion_confidence(3, 8)[0] == "Low"
     assert salary_confidence(40, 90, 100, 130)[0] == "High"

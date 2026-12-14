@@ -26,7 +26,7 @@ def _walk(obj: Any) -> Iterable[float]:
         yield float(obj)
     elif isinstance(obj, dict):
         for k, v in obj.items():
-            if k not in _ID_KEYS:          # posting ids are digit strings, not facts
+            if k not in _ID_KEYS:
                 yield from _walk(v)
     elif isinstance(obj, (list, tuple)):
         for v in obj:
@@ -41,9 +41,9 @@ def allowed_numbers(facts: dict, extra_text: str = "") -> list[float]:
     base |= set(_walk(extra_text))
     allowed: set[float] = set()
     for v in base:
-        allowed.update({v, v / 1_000, v / 100_000, v / 1_000_000})  # raw, k, lakh, million
+        allowed.update({v, v / 1_000, v / 100_000, v / 1_000_000})
         if 0 < v <= 1:
-            allowed.add(v * 100)                                      # shares written as %
+            allowed.add(v * 100)
     return sorted(allowed)
 
 
@@ -54,7 +54,7 @@ def numbers_in(text: str) -> list[float]:
 def unsupported_numbers(text: str, allowed: list[float]) -> list[float]:
     bad = []
     for x in numbers_in(text):
-        if x <= 10 or 1990 <= x <= 2100:   # small counts ("top 5") and years are not claims
+        if x <= 10 or 1990 <= x <= 2100:
             continue
         if not any(abs(x - a) <= max(0.6, 0.015 * a) for a in allowed):
             bad.append(x)

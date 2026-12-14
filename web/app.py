@@ -43,7 +43,6 @@ from scout.memory import load_prefs
 from scout.runner import ScoutRunner
 
 logging.basicConfig(level=logging.INFO)
-# httpx logs full request URLs, and Adzuna takes its key as a query parameter
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("web")
 STARTED = time.time()
@@ -102,7 +101,7 @@ def _ndjson(events: Iterator[dict]) -> StreamingResponse:
         try:
             for ev in events:
                 yield json.dumps(ev, default=str) + "\n"
-        except Exception as e:  # surface failures to the page instead of a dropped connection
+        except Exception as e:
             logging.exception("run failed")
             yield json.dumps({"type": "error", "message": f"{type(e).__name__}: {e}"}) + "\n"
     return StreamingResponse(gen(), media_type="application/x-ndjson")

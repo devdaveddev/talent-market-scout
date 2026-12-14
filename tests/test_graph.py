@@ -16,9 +16,8 @@ def test_clear_request_goes_straight_through(runner, fake_jobs):
     assert brief["run_notes"]["questions_and_answers"] == []
     assert brief["run_notes"]["postings_relevant"] >= 30
     assert brief["hiring_outlook"]["rating"] in ("Favourable", "Competitive", "Hard to fill")
-    assert {c["country"] for c in fake_jobs.calls} == {"in"}  # model asked for "zz"; the tools node enforced the plan
-    assert "Nope" not in brief["recommendations"]["lead_skills"]   # writer cannot invent skills
-    # Postgres/PostgreSQL merged into one skill
+    assert {c["country"] for c in fake_jobs.calls} == {"in"}
+    assert "Nope" not in brief["recommendations"]["lead_skills"]
     skills = [s["skill"] for s in brief["market_detail"]["skills"]["top"]]
     assert "PostgreSQL" in skills and "Postgres" not in skills
     assert "# Talent market brief" in done["markdown"]
@@ -36,10 +35,10 @@ def test_ambiguous_request_pauses_and_resumes(runner):
 
 def test_vague_answers_stop_after_two_rounds(runner):
     done, interrupts = run_to_end(runner, "Engineer, Texas", answers=["whatever", "whatever"])
-    assert len(interrupts) == 2  # asked twice, then assumed
+    assert len(interrupts) == 2
     notes = done["brief"]["run_notes"]
     assert any("Assumed" in a for a in notes["assumptions"])
-    assert done["brief"]["run_notes"]["shortfall"]  # no role could be determined -> no search
+    assert done["brief"]["run_notes"]["shortfall"]
 
 
 def test_too_few_postings_broadens_twice_then_continues(fake_llm):
@@ -84,13 +83,13 @@ def test_failed_extraction_is_reported(runner, fake_llm):
     done, _ = run_to_end(runner, "Data Analyst, Bangalore")
     notes = done["brief"]["run_notes"]
     assert any("batch" in w.lower() and "failed" in w.lower() for w in notes["warnings"])
-    assert done["brief"]["recommendations"]["salary_band"] is not None  # pay does not need the LLM
+    assert done["brief"]["recommendations"]["salary_band"] is not None
 
 
 def test_hallucinated_number_is_caught(runner, fake_llm):
     fake_llm.hallucinate_once = True
     done, _ = run_to_end(runner, "Data Analyst, Bangalore")
-    assert fake_llm.writer_calls == 2          # retried with the violation listed
+    assert fake_llm.writer_calls == 2
     assert "4321987" not in done["brief"]["summary"]
 
 

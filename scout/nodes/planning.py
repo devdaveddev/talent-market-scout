@@ -29,7 +29,7 @@ def _sanitise(plan: SearchPlan, state: ScoutState, ctx: RunContext) -> dict[str,
         if t and t.lower() not in {v.lower() for v in variants}:
             variants.append(t)
     plan.title_variants = variants[:6]
-    plan.country_code = req["country_code"]            # the country is the user's call, never the model's
+    plan.country_code = req["country_code"]
     plan.max_days_old = max(1, min(plan.max_days_old, 365))
     plan.target_postings = ctx.target_postings
     plan.title_exclude_terms = [t for t in plan.title_exclude_terms

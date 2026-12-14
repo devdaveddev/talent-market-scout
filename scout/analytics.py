@@ -80,7 +80,6 @@ def clean_title(title: str) -> str:
 
 
 def fingerprint(p: dict) -> str:
-    # seniority words are kept: a senior and a junior opening at one employer are two jobs
     city = (p.get("location") or "").split(",")[0].strip().lower()
     title = " ".join(re.findall(r"[a-z0-9+#]+", (p.get("title") or "").lower()))
     return f"{title}|{normalise_company(p.get('company', ''))}|{city}"
@@ -165,7 +164,6 @@ def annualise(posting: dict, llm_period: str | None, currency: str) -> tuple[flo
     else:
         hourly_max, monthly_max = config.PAY_CAPS.get(currency, (200, 12_000))
         period = "hourly" if value < hourly_max else "monthly" if value < monthly_max else "annual"
-    # a value too large for the stated period means the label is wrong: trust the number
     hourly_max, monthly_max = config.PAY_CAPS.get(currency, (200, 12_000))
     if period == "hourly" and value >= hourly_max * 4:
         period = "annual"

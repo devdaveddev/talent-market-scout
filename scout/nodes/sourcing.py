@@ -58,7 +58,7 @@ def scout(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
     except Exception as e:
         log.warning("scout LLM failed: %s", e)
         warnings.append(f"Scout model unavailable ({type(e).__name__}); searched each planned title once instead.")
-        ai = _fallback_calls(state)  # returns no calls once every title is done, which ends the round
+        ai = _fallback_calls(state)
     return {"scout_log": history + [ai], "warnings": warnings}
 
 
@@ -92,7 +92,7 @@ def tools(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
             messages.append(ToolMessage(content="Skipped: tool budget for this round is used up.", tool_call_id=call["id"]))
             continue
         args = dict(call["args"])
-        args["country"] = plan["country_code"]          # guard: the model cannot switch country
+        args["country"] = plan["country_code"]
         used += 1
         result: ToolMessage = search_jobs.invoke({"name": "search_jobs", "args": args, "id": call["id"], "type": "tool_call"})
         artifact = result.artifact or {}
@@ -107,7 +107,7 @@ def tools(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
             content=f"{result.content}\nKept {added} new unique postings ({dups} duplicates dropped). "
                     f"Unique total now {len(postings)} of target {plan['target_postings']}. "
                     f"Tool calls used this round: {used}/{ctx.tool_calls_per_round}.",
-            tool_call_id=call["id"]))  # artifact dropped here so postings are not stored twice
+            tool_call_id=call["id"]))
 
     return {"scout_log": state["scout_log"] + messages, "postings": postings, "fingerprints": fingerprints,
             "market_totals": totals, "duplicates_removed": dups_total, "tool_calls_this_round": used,
