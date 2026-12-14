@@ -12,6 +12,7 @@ def test_web_pause_and_resume(fake_llm, fake_jobs, monkeypatch):
     import web.app as webapp
     from scout.runner import ScoutRunner
     monkeypatch.setattr(webapp, "runner", ScoutRunner(store=InMemoryStore()))
+    monkeypatch.setattr(webapp, "ACCESS_CODE", "")  # a local .env may set one
     client = TestClient(webapp.app)
 
     evs = _events(client.post("/api/runs", json={"request": "Engineer, Texas", "user_id": "w"}))
