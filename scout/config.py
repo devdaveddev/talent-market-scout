@@ -37,8 +37,6 @@ class RunContext:
     max_analyse: int = 400           # cap on postings sent to the LLM (cost guard)
 
 
-# --- Adzuna coverage -------------------------------------------------------
-
 ADZUNA_COUNTRIES: dict[str, str] = {  # country code -> local currency
     "gb": "GBP", "us": "USD", "at": "EUR", "au": "AUD", "be": "EUR", "br": "BRL",
     "ca": "CAD", "ch": "CHF", "de": "EUR", "es": "EUR", "fr": "EUR", "in": "INR",
@@ -80,7 +78,6 @@ DAYS_PER_YEAR = 260
 PLAUSIBLE_ANNUAL_USD = (1_500, 1_500_000)
 
 
-# --- confidence and outlook thresholds -------------------------------------
 # See README "Confidence tags" for the reasoning behind each number.
 
 CONF_PROPORTION_HIGH = 0.12      # Wilson 95% half-width (share insights)
@@ -93,8 +90,6 @@ OUTLOOK_WEIGHTS = {"freshness": 0.35, "breadth": 0.25, "repost": 0.20, "volume":
 OUTLOOK_BANDS = (0.35, 0.55)     # < first = Favourable, < second = Competitive, else Hard to fill
 VOLUME_SATURATION = 20_000       # market-wide ad count at which the volume signal maxes out
 
-
-# --- external services -----------------------------------------------------
 
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")

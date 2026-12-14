@@ -33,8 +33,6 @@ class LLMOutput(BaseModel):
     model_config = ConfigDict(json_schema_extra=_drop_defaults)
 
 
-# ---------------------------------------------------------------- intake
-
 class Ambiguity(LLMOutput):
     field: Literal["role", "location", "seniority", "work_mode", "other"]
     why: str = Field(description="Why this matters for the search, in one short sentence.")
@@ -56,8 +54,6 @@ class ParsedRequest(LLMOutput):
     ambiguities: list[Ambiguity] = Field(default_factory=list, description="Only ambiguities that would change the search results. Empty when the request is clear.")
 
 
-# ---------------------------------------------------------------- planning
-
 class SearchPlan(LLMOutput):
     title_variants: list[str] = Field(description="1-6 job titles employers actually use for this role, primary first.")
     title_exclude_terms: list[str] = Field(default_factory=list, description="Words that mark a posting title as a different occupation (e.g. 'civil' for software engineers).")
@@ -74,8 +70,6 @@ class BroadenedPlan(LLMOutput):
     changes: list[str] = Field(description="Each change made versus the previous plan, in plain words.")
 
 
-# ---------------------------------------------------------------- analysis
-
 class PostingExtraction(LLMOutput):
     posting_id: str
     relevant: bool = Field(description="False if the ad is clearly a different occupation from the target role.")
@@ -88,8 +82,6 @@ class PostingExtraction(LLMOutput):
 class BatchExtraction(LLMOutput):
     postings: list[PostingExtraction]
 
-
-# ---------------------------------------------------------------- brief writing
 
 class InsightWording(LLMOutput):
     insight_id: str
@@ -104,8 +96,6 @@ class BriefNarrative(LLMOutput):
     lead_skills: list[str] = Field(description="3-6 skills to lead the job description with, picked from the provided skill list.")
     outlook_reason: str = Field(description="One line explaining the given hiring outlook using the given signals.")
 
-
-# ---------------------------------------------------------------- final brief
 
 class Insight(BaseModel):
     id: str

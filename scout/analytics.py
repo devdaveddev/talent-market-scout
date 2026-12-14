@@ -18,7 +18,6 @@ from typing import Any
 from . import config
 from .skills import count_skills
 
-# ------------------------------------------------------------------ text helpers
 
 _SENIORITY_WORDS = {
     "senior", "sr", "junior", "jr", "lead", "principal", "staff", "head", "associate", "assistant",
@@ -80,8 +79,6 @@ def clean_title(title: str) -> str:
     return " ".join(w if w.isupper() else w.capitalize() for w in words).strip()
 
 
-# ------------------------------------------------------------------ dedupe
-
 def fingerprint(p: dict) -> str:
     # seniority words are kept: a senior and a junior opening at one employer are two jobs
     city = (p.get("location") or "").split(",")[0].strip().lower()
@@ -116,8 +113,6 @@ def merge_postings(postings: dict[str, dict], fingerprints: dict[str, str],
     return added, dups
 
 
-# ------------------------------------------------------------------ dates
-
 def parse_date(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -135,8 +130,6 @@ def age_days(created: str | None, now: datetime) -> float | None:
         d = d.replace(tzinfo=timezone.utc)
     return max(0.0, (now - d).total_seconds() / 86400)
 
-
-# ------------------------------------------------------------------ salary
 
 _HOURLY = re.compile(r"(per|an|/)\s*(hour|hr)\b|hourly|p/h\b", re.I)
 _DAILY = re.compile(r"(per|a|/)\s*day\b|daily rate|day rate|p/d\b", re.I)
@@ -208,8 +201,6 @@ def quartiles(values: list[float]) -> tuple[float, float, float]:
     return q[0], statistics.median(values), q[2]
 
 
-# ------------------------------------------------------------------ confidence
-
 def wilson_halfwidth(k: int, n: int, z: float = 1.96) -> float:
     if n == 0:
         return 1.0
@@ -246,8 +237,6 @@ def salary_confidence(n: int, p25: float, median: float, p75: float) -> tuple[st
     return "Low", reason
 
 
-# ------------------------------------------------------------------ outlook
-
 def hiring_outlook(n: int, share_fresh: float, distinct_employers: int, repost_share: float,
                    market_total: int, shortfall: bool) -> dict[str, Any]:
     """Demand-side 'market tension' score in [0, 1].
@@ -276,8 +265,6 @@ def hiring_outlook(n: int, share_fresh: float, distinct_employers: int, repost_s
         rating = "Hard to fill"
     return {"rating": rating, "score": score, "signals": signals, "low_evidence": low_evidence}
 
-
-# ------------------------------------------------------------------ facts
 
 def _share(k: int, n: int) -> float:
     return round(k / n, 3) if n else 0.0
@@ -313,7 +300,6 @@ def build_facts(*, postings: dict[str, dict], relevant_ids: list[str], extractio
                       "supporting_postings": support, "confidence": conf[0], "confidence_reason": conf[1],
                       "evidence_posting_ids": ids[:8], "values": values})
 
-    # ---- demand & volume
     market_total = max(market_totals.values()) if market_totals else 0
     ages = [(p["id"], age_days(p.get("created"), now)) for p in pool]
     dated = [(pid, a) for pid, a in ages if a is not None]
@@ -351,7 +337,6 @@ def build_facts(*, postings: dict[str, dict], relevant_ids: list[str], extractio
              n, count_confidence(n), employer_ids[employers.most_common(1)[0][0]],
              distinct_employers=len(employers), top5_share=top5_share, top_employers=top_emp)
 
-    # ---- compensation
     salary_points: list[tuple[str, float]] = []
     periods: Counter = Counter()
     predicted = sum(1 for p in pool if p.get("salary_is_predicted"))
@@ -396,7 +381,6 @@ def build_facts(*, postings: dict[str, dict], relevant_ids: list[str], extractio
          n, proportion_confidence(k_pay, n), [pid for pid, _ in salary_points],
          disclosure_share=disclosure, postings_with_pay=k_pay, relevant_postings=n)
 
-    # ---- skills
     counts, display, skill_ids = count_skills({p["id"]: ex_by_id[p["id"]].get("skills", []) for p in extracted})
     n_sk = len(extracted)
     top_skills = [{"skill": display[k], "postings": c, "share": _share(c, n_sk)} for k, c in counts.most_common(15)]
@@ -410,7 +394,6 @@ def build_facts(*, postings: dict[str, dict], relevant_ids: list[str], extractio
         assumptions.append("Skills are read from the ad text Adzuna returns, which is a shortened snippet; "
                            "skills mentioned only further down an ad are missed, so shares are lower bounds.")
 
-    # ---- market structure: seniority, work mode, reposts
     sen = Counter(ex_by_id[p["id"]].get("seniority", "unspecified") for p in extracted)
     sen_known = {k: v for k, v in sen.items() if k != "unspecified"}
     if sen_known:

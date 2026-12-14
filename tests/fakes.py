@@ -62,7 +62,6 @@ class FakeLLM:
         self.fail_extraction = fail_extraction
         self.writer_calls = 0
 
-    # ---- structured(schema, tier) -------------------------------------
     def structured(self, schema, tier: str = "main"):
         return RunnableLambda(lambda msgs: self._respond(schema, msgs))
 
@@ -122,7 +121,6 @@ class FakeLLM:
         return ParsedRequest(role_title=role.strip(), location=loc.replace("in USD", "").strip(),
                              location_scope="city", country_code="in", currency=cur)
 
-    # ---- chat_model(tier).bind_tools(...) -----------------------------
     def chat_model(self, tier: str = "main"):
         return self
 

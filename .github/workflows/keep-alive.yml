@@ -1,7 +1,7 @@
 # External keep-alive for the Render free tier, which sleeps after ~15 minutes without traffic.
 # The app also pings itself, but a sleeping app cannot wake itself, so this pings from outside.
 # Set the repo variable KEEP_ALIVE_URL (Settings > Secrets and variables > Actions > Variables)
-# to the Render URL, e.g. https://talent-market-scout.onrender.com
+# to the Render URL.
 name: keep-alive
 
 on:

@@ -100,7 +100,6 @@ class AdzunaClient:
         self._lock = threading.Lock()
         self._last_call = 0.0
 
-    # -- caching ----------------------------------------------------------
     def _cache_path(self, url: str, params: dict) -> Any:
         key = json.dumps([url, {k: v for k, v in params.items() if k not in ("app_id", "app_key")}], sort_keys=True)
         return self.cache_dir / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json")
@@ -115,7 +114,6 @@ class AdzunaClient:
         except (OSError, json.JSONDecodeError):
             return None
 
-    # -- HTTP with retries -------------------------------------------------
     def _get(self, url: str, params: dict) -> dict:
         path = self._cache_path(url, params)
         if (hit := self._cached(path)) is not None:

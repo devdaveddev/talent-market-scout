@@ -258,14 +258,12 @@ const money = (v, c) => `${c} ${Math.round(v).toLocaleString("en-US")}`;
 const ARROW = `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 let thread = null, t0 = 0, prev = null;
 
-// ---------- live marquee ----------
 function marquee(a, b) {
   const rep = (t, n) => Array.from({ length: n }, () => `<span>${esc(t)}</span>`).join("");
   $("mq-a").innerHTML = rep(a, 6); $("mq-b").innerHTML = rep(b, 6);
 }
 marquee("Scout the market ✱", "Ask / plan / search / check coverage / read in parallel / write the brief /");
 
-// ---------- route map ----------
 const Y = 128;
 const ST = {
   intake:           { x: 60,   y: Y,   label: "Read request" },
@@ -339,7 +337,6 @@ function visit(id) {
 }
 function resetRoute() { for (const k in visits) delete visits[k]; prev = null; drawRoute(); }
 
-// ---------- streaming ----------
 function log(html, cls = "") {
   const tr = $("trace");
   if (tr.querySelector(".hint")) tr.innerHTML = "";
@@ -437,7 +434,6 @@ function showPause(p) {
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// ---------- brief ----------
 function bandBar(b) {
   const lo = b.low * 0.75, hi = b.high * 1.25, w = (v) => ((v - lo) / (hi - lo)) * 100;
   return `<div class="band" aria-hidden="true"><span style="left:${w(b.low)}%;width:${w(b.high) - w(b.low)}%"></span><em style="left:${w(b.median)}%"></em></div>`;
@@ -480,7 +476,6 @@ function renderBrief(b) {
   $("brief").innerHTML = h;
 }
 
-// ---------- keep-alive ticker: ping /healthz every 30 s, relabel every second ----------
 const ticker = { lastOk: 0, uptime: 0, uptimeAt: 0, fails: 0, keepAlive: null, state: "" };
 const fmtDur = (s) => s < 60 ? `${Math.floor(s)}s` : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
 async function ping() {
@@ -506,7 +501,6 @@ function renderTicker() {
 ping(); setInterval(ping, 30000); setInterval(renderTicker, 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
 
-// ---------- start ----------
 drawRoute();
 $("code").value = localStorage.getItem("scout-code") || "";
 fetch("/api/access").then((r) => r.json()).then((a) => { $("code-wrap").hidden = !a.required; }).catch(() => {});
