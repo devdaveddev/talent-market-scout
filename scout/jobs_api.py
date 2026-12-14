@@ -250,10 +250,11 @@ class JSearchClient(_HTTPClient):
         country = country.lower()
         params = {"query": f"{what} in {where}" if where else what, "page": page, "num_pages": 1,
                   "country": country, "date_posted": _date_posted(max_days_old)}
-        data = self._get(f"https://{config.JSEARCH_HOST}/search", params, self.headers)
+        data = self._get(f"https://{config.JSEARCH_HOST}/search-v2", params, self.headers)
         if str(data.get("status", "OK")).upper() != "OK":
             raise JobsAPIError("server", f"JSearch returned status {data.get('status')}")
-        results = data.get("data") or []
+        body = data.get("data") or []
+        results = body.get("jobs") or [] if isinstance(body, dict) else body
         return {"total": 0, "source": "JSearch",
                 "postings": [normalise_jsearch(r, country) for r in results if r.get("job_id")]}
 

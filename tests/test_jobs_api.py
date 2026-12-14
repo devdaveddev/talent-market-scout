@@ -41,12 +41,12 @@ def test_jsearch_search_builds_query(monkeypatch):
 
     def fake_get(url, params, headers=None):
         seen.update(url=url, params=params, headers=headers)
-        return {"status": "OK", "data": [JSEARCH_JOB]}
+        return {"status": "OK", "data": {"jobs": [JSEARCH_JOB], "cursor": "x"}}
 
     monkeypatch.setattr(client, "_get", fake_get)
     res = client.search(country="us", what="data analyst", where="Austin", max_days_old=30)
     assert seen["params"]["query"] == "data analyst in Austin" and seen["params"]["date_posted"] == "month"
-    assert seen["headers"]["X-RapidAPI-Key"] == "key"
+    assert seen["headers"]["X-RapidAPI-Key"] == "key" and seen["url"].endswith("/search-v2")
     assert res["source"] == "JSearch" and res["total"] == 0 and len(res["postings"]) == 1
 
 
