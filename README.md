@@ -200,6 +200,11 @@ cp .env.example .env      # then fill in the keys
 ```
 
 * **Adzuna:** free key at <https://developer.adzuna.com/signup>. Set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`.
+* **Fallback source (optional):** [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) serves Google
+  for Jobs listings and has a free tier on RapidAPI. Set `JSEARCH_API_KEY`, and when Adzuna is out of quota, down
+  or rejects the key, the same search goes to JSearch. Postings are mapped to the same fields, the brief names the
+  source, and a warning says the fallback was used. JSearch gives no market-wide ad count, so the volume signal is
+  weaker on those runs. With only `JSEARCH_API_KEY` set, JSearch is the only source.
 * **LLM:** OpenAI by default (`OPENAI_API_KEY`): `gpt-5.5` for judgement and writing, `gpt-5.4-mini` for the
   high-volume batch extraction, both through OpenAI's strict JSON-schema structured output. `LLM_MODEL` and
   `LLM_FAST_MODEL` override the models; `LLM_PROVIDER=google` (with `GOOGLE_API_KEY`) switches
@@ -270,7 +275,7 @@ trace).
 | Niche role or small location | Two broadened retries (time window and titles, then geography), then continue with a `shortfall` flag, Low confidence tags and a low-evidence outlook. |
 | Vague request or answer | Up to 2 question rounds, then the stated defaults are used and listed as assumptions. If no role or country can be resolved, the brief explains why instead of guessing. |
 | Missing or inconsistent salary | Adzuna estimates excluded. Hourly, daily and monthly pay annualised. Implausible values dropped. Disclosure share reported. No band when no posting publishes pay. |
-| API rate limits, timeouts, errors | Backoff retries (honouring `Retry-After`), a minimum interval between calls, and a 6-hour response cache. Errors reach the model as tool output; the run continues and the brief lists warnings. |
+| API rate limits, timeouts, errors | Backoff retries (honouring `Retry-After`), a minimum interval between calls, and a 6-hour response cache. If Adzuna still fails (quota, auth, timeout, server) and `JSEARCH_API_KEY` is set, the search falls back to JSearch (Google for Jobs). Otherwise errors reach the model as tool output; the run continues and the brief lists warnings. |
 | Malformed LLM output | Retry, then the fallback model, then a deterministic fallback per node. A failed analysis batch is logged, and pay and volume still use those postings. |
 
 ## Known limitations
@@ -279,8 +284,8 @@ trace).
   mentioned further down are missed. Skill shares are lower bounds, and the brief says so.
 * **The outlook is demand-only.** Without candidate supply data, the tension weights and bands are reasoned
   judgement calls, not calibrated against time-to-fill.
-* **One source.** Coverage depends on what Adzuna aggregates. A thin result can be a coverage gap rather than a
-  thin market. The FX rates are static approximations.
+* **One main source.** Coverage depends on what Adzuna aggregates; JSearch is only a fallback, not merged in. A thin
+  result can be a coverage gap rather than a thin market. The FX rates are static approximations.
 * **Relevance is title-based.** Ads with unusual titles are missed, and a generic title can let in ads for a
   neighbouring occupation. The batch LLM catches some of these.
 * **In-memory checkpointer.** A paused run is lost if the server restarts. `SqliteSaver` would fix that.
@@ -294,7 +299,7 @@ scout/
   schemas.py      Pydantic models: LLM outputs and the MarketBrief
   nodes/          intake+clarify, planning+review+broaden, sourcing (scout/tools/assess), analysis, brief
   tools.py        @tool search_jobs (content + artifact)
-  jobs_api.py     Adzuna client: retries, throttle, cache, normalisation
+  jobs_api.py     Adzuna client, JSearch fallback: retries, throttle, cache, normalisation
   analytics.py    dedupe, relevance, salary, confidence, outlook, facts
   skills.py       skill canonicalisation
   grounding.py    number grounding guard

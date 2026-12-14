@@ -83,6 +83,7 @@ def tools(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
     used = state.get("tool_calls_this_round", 0)
     round_calls = list(state.get("round_calls", []))
     messages: list[ToolMessage] = []
+    warnings: list[str] = []
 
     for call in ai.tool_calls:
         if call["name"] != "search_jobs":
@@ -103,6 +104,9 @@ def tools(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
             totals[key] = artifact["total"]
         round_calls.append({"query": key, "returned": len(artifact.get("postings", [])), "new": added,
                             "error": artifact.get("error")})
+        if artifact.get("fallback_reason"):
+            warnings.append(f"Adzuna was unavailable ({artifact['fallback_reason']}), so postings came from "
+                            "JSearch (Google for Jobs). JSearch gives no market-wide ad count, so the volume signal is weaker.")
         messages.append(ToolMessage(
             content=f"{result.content}\nKept {added} new unique postings ({dups} duplicates dropped). "
                     f"Unique total now {len(postings)} of target {plan['target_postings']}. "
@@ -111,7 +115,7 @@ def tools(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
 
     return {"scout_log": state["scout_log"] + messages, "postings": postings, "fingerprints": fingerprints,
             "market_totals": totals, "duplicates_removed": dups_total, "tool_calls_this_round": used,
-            "round_calls": round_calls}
+            "round_calls": round_calls, "warnings": warnings}
 
 
 def assess(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:

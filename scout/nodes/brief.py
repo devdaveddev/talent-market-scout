@@ -156,6 +156,7 @@ def write_brief(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, An
         analysis_batches=state.get("analysis_batches", 0), salary_postings_used=comp.get("disclosed", 0),
         shortfall=bool(state.get("shortfall")) or state.get("unsupported", False),
         assumptions=list(dict.fromkeys(state.get("assumptions", []))), warnings=all_warnings,
+        data_source=_data_source(postings),
         model=model_label(), generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
     cited = {pid for c in facts["cards"] for pid in c["evidence_posting_ids"]}
@@ -186,3 +187,9 @@ def remember(state: ScoutState, runtime: Runtime[RunContext]) -> dict[str, Any]:
                country_code=req.get("country_code"), max_days_old=(state.get("plan") or {}).get("max_days_old"),
                request_text=state["raw_request"])
     return {}
+
+
+def _data_source(postings: dict) -> str:
+    names = {"Adzuna": "Adzuna Jobs API", "JSearch": "JSearch (Google for Jobs)"}
+    used = sorted({p.get("source", "Adzuna") for p in postings.values()}) or ["Adzuna"]
+    return " and ".join(names.get(u, u) for u in used)

@@ -86,6 +86,8 @@ ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
 ADZUNA_MIN_INTERVAL = float(os.getenv("ADZUNA_MIN_INTERVAL", "1.0"))
 ADZUNA_CACHE_TTL_HOURS = float(os.getenv("ADZUNA_CACHE_TTL_HOURS", "6"))
+JSEARCH_API_KEY = os.getenv("JSEARCH_API_KEY", "")
+JSEARCH_HOST = os.getenv("JSEARCH_HOST", "jsearch.p.rapidapi.com")
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai").lower()
 DEFAULT_MODELS = {

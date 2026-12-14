@@ -159,6 +159,8 @@ def annualise(posting: dict, llm_period: str | None, currency: str) -> tuple[flo
         period = "monthly"
     elif _ANNUAL.search(text):
         period = "annual"
+    elif posting.get("salary_period"):
+        period = posting["salary_period"]
     elif llm_period in ("hourly", "daily", "monthly", "annual"):
         period = llm_period
     else:

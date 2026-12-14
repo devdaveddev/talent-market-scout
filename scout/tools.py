@@ -21,7 +21,7 @@ from .jobs_api import JobsAPIError, get_client
 @tool(response_format="content_and_artifact")
 def search_jobs(what: str, country: str, where: str = "", max_days_old: int = 30,
                 page: int = 1, distance_km: int = 0) -> tuple[str, dict]:
-    """Search live job postings (Adzuna). Returns up to 50 postings per call.
+    """Search live job postings (Adzuna, with JSearch / Google for Jobs as a fallback). Returns up to 50 postings per call.
 
     Args:
         what: Job title or keywords, e.g. "data analyst". One title per call works best.
@@ -51,8 +51,13 @@ def search_jobs(what: str, country: str, where: str = "", max_days_old: int = 30
         return f"ERROR ({e.kind}): {e}. {hint}", {"postings": [], "total": 0, "error": e.kind, "query": query}
 
     postings = res["postings"]
+    source = res.get("source", "Adzuna")
     common = ", ".join(f"{t} ({n})" for t, n in Counter(p["title"] for p in postings).most_common(6))
     content = (f"'{what}' in {where or country.upper()} (page {page}, last {max_days_old} days): "
-               f"{len(postings)} postings returned; {res['total']} matching ads in total on Adzuna."
+               f"{len(postings)} postings returned from {source}"
+               + (f"; {res['total']} matching ads in total." if res["total"] else ".")
                + (f" Most common titles: {common}." if common else " No results."))
-    return content, {"postings": postings, "total": res["total"], "query": query}
+    artifact = {"postings": postings, "total": res["total"], "query": query, "source": source}
+    if res.get("fallback_reason"):
+        artifact["fallback_reason"] = res["fallback_reason"]
+    return content, artifact

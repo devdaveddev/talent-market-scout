@@ -20,5 +20,7 @@ services:
         sync: false
       - key: ACCESS_CODE
         sync: false
+      - key: JSEARCH_API_KEY
+        sync: false
       - key: KEEP_ALIVE_INTERVAL
         value: "600"
