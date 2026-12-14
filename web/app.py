@@ -7,6 +7,11 @@ POST /api/runs/{id}/resume     answer a pause, streams NDJSON events
 GET  /api/prefs/{user_id}      long-term preferences stored for a user
 GET  /api/graph                Mermaid source of the graph
 GET  /healthz                  liveness + uptime (used by Render and the keep-alive ticker)
+GET  /api/access               whether runs need an access code
+
+Access code: when ACCESS_CODE is set, starting or resuming a run needs the header
+X-Access-Code with that value. Runs spend OpenAI and Adzuna credit, so a public
+deploy should set it. Everything else (page, health check, graph) stays open.
 
 Keep-alive: Render's free tier stops a web service after ~15 minutes without
 inbound traffic. When KEEP_ALIVE_URL (or Render's RENDER_EXTERNAL_URL) is set,
@@ -18,6 +23,7 @@ every 30 s while it is open and shows the result in the header ticker.
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import logging
 import os
@@ -28,7 +34,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -44,6 +50,13 @@ STARTED = time.time()
 KEEP_ALIVE_URL = (os.getenv("KEEP_ALIVE_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").rstrip("/")
 KEEP_ALIVE_INTERVAL = int(os.getenv("KEEP_ALIVE_INTERVAL", "600"))
 keep_alive_state: dict[str, Any] = {"enabled": bool(KEEP_ALIVE_URL), "last_ping": None, "last_status": None}
+ACCESS_CODE = os.getenv("ACCESS_CODE", "").strip()
+
+
+def _check_access(code: str | None) -> None:
+    """Gate the endpoints that spend API credit. compare_digest avoids leaking the code through timing."""
+    if ACCESS_CODE and not hmac.compare_digest((code or "").strip().encode(), ACCESS_CODE.encode()):
+        raise HTTPException(status_code=401, detail="Access code missing or wrong")
 
 
 async def _keep_alive() -> None:
@@ -95,8 +108,14 @@ def _ndjson(events: Iterator[dict]) -> StreamingResponse:
     return StreamingResponse(gen(), media_type="application/x-ndjson")
 
 
+@app.get("/api/access")
+def access():
+    return {"required": bool(ACCESS_CODE)}
+
+
 @app.post("/api/runs")
-def start_run(body: StartRequest):
+def start_run(body: StartRequest, x_access_code: str | None = Header(default=None)):
+    _check_access(x_access_code)
     thread_id, events = runner.start(body.request.strip(), body.user_id.strip() or "default",
                                      RunContext(review_plan=body.review_plan))
     return _ndjson(_chain(thread_id, events))
@@ -108,7 +127,8 @@ def _chain(thread_id: str, events: Iterator[dict]) -> Iterator[dict]:
 
 
 @app.post("/api/runs/{thread_id}/resume")
-def resume_run(thread_id: str, body: ResumeRequest):
+def resume_run(thread_id: str, body: ResumeRequest, x_access_code: str | None = Header(default=None)):
+    _check_access(x_access_code)
     return _ndjson(runner.resume(thread_id, body.value))
 
 

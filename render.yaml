@@ -19,6 +19,9 @@ services:
         sync: false
       - key: ADZUNA_APP_KEY
         sync: false
+      # Runs spend OpenAI and Adzuna credit: the page asks visitors for this code before starting one.
+      - key: ACCESS_CODE
+        sync: false
       # Keep-alive: the app pings $RENDER_EXTERNAL_URL/healthz (Render sets it) every 10 minutes,
       # which stays under the free tier's ~15-minute idle spin-down.
       - key: KEEP_ALIVE_INTERVAL
